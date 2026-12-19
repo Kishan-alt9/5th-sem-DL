@@ -1,0 +1,187 @@
+2026-12-19 09:44 IST | Setup | Workspace and development tracking
+Goal: Find existing work and choose a compatible local Python environment.
+Work and files: Read the supplied guide and the later full-project request.
+Created AGENTS.md, PROGRESS.txt and .gitignore. Left the original guide alone.
+Method and why: Get-ChildItem -Force, git status --short --branch, git rev-parse
+--show-toplevel and a name/remote search found no project Git checkout. The
+open Desktop folder was empty. C:\workspace\phishvision-de1963cb contained
+only the guide. Used the open workspace without initializing a new repository
+so that existing history cannot be replaced. Asked for the intended path.
+Commands and results: py -0p and uv python list --only-installed found 3.11.7
+and 3.13.7 after retrying outside restricted access. Used uv venv --seed
+--python 3.11 in LocalAppData\PhishVision\venv311 for package compatibility
+and to avoid syncing the environment. Started uv pip install for the UI/tests.
+Problems: nvidia-smi denied access. Get-CimInstance showed about 16 GB RAM
+and Intel graphics. Plan for CPU instead of changing drivers. No tests yet.
+Lesson: A folder with a prompt file does not establish Git history.
+Status and next: Setup in progress. Check the official research archive.
+
+2026-12-19 09:44 IST | Data | Check availability
+Goal: Find brand-labelled screenshots without opening any sample URL.
+Work and files: Read the Phish-IRIS and Phish360 research descriptions.
+Recorded the checks here. Prefer Phish-IRIS for its explicit brand folders.
+Commands and results: Invoke-RestMethod failed inside the sandbox. The public
+file listing returned no root files and curl -I ended in 403. A permitted
+curl --range 0-256 request to the official Mendeley ZIP gave 206 and a total
+size of 798930091 bytes. No images inspected or model tested yet.
+Lesson: A server can allow a download even if it rejects a header-only check.
+Status and next: Retrieve the archive locally and inspect the actual labels.
+2026-12-19 09:54 IST | Setup and core | Environment ready, download retry in progress
+Goal: Run all phases as confirmed by the user. Git was never initialized.
+Files: src/{paths,preprocessing,domain_verifier,threat_analyzer}.py, package
+markers, .streamlit/config.toml, data/model/results markers and training/download.py.
+Methods: Pillow reads PNG/JPEG in memory with size limits. urlsplit separates
+the host from the path, IDNA normalizes international names and exact comparison
+avoids matching a brand hidden in a longer name. Reject credentials. A missing
+list means uncertainty. Substring matching would mislead users.
+Commands: uv pip install for Streamlit, Pillow, idna, pytest, TensorFlow 2.20,
+NumPy, ImageHash, scikit-learn and Matplotlib succeeded. TensorFlow reported CPU
+only. Chose native CPU over configuring WSL. The isolated environment is outside
+OneDrive. Python requests read the ZIP index. It includes 122 PayPal, 88 Facebook,
+76 Dropbox and 66 Microsoft training filenames. These are not cleaned counts.
+Failure and fix: curl reset after 224109772 bytes. Started python -m
+training.download with the local raw folder to retry using checked byte ranges.
+Lesson: Verify byte lengths and archive contents before trusting a download.
+Results: Imports succeeded. No model results or test suite yet.
+Next: Filter duplicates, preserve test data, then train if data is usable.
+
+2026-12-19 09:56 IST | Data and training design | Prepared implementation
+Goal: Keep repeated layouts out of the evaluation and avoid guessing hostnames.
+Files: training/prepare_dataset.py, training/train_model.py, src/brand_classifier.py,
+requirements.txt and config/brand_domains.json.
+Method and why: Group by perceptual similarity and count byte duplicates. Exclude
+conflicts, retain one group representative and prefer publisher test images.
+Use named non-target classes to measure rejection. Mixed "other" is held for review.
+Reviewed PayPal, Dropbox, Microsoft and Yahoo first-party sources in the config.
+Trade-off: A short exact list can flag omitted valid login hosts. Avoid wildcards.
+Commands: uv pip check --python ... passed for 79 packages. Built Keras MobileNetV2
+with ImageNet weights and average pooling, output (None, 1280). Started python -m
+training.prepare_dataset after waiting for the ZIP. More than 70 chunks received.
+Problems: Yahoo's login page was unreadable to the search tool. Yahoo Help
+documents login.yahoo.com. No training or classification measurements yet.
+Lesson: A frozen CNN can compute reusable features. A separate small classifier
+learns from them quickly on a CPU. Next: verify cleaned counts before fitting.
+
+2026-12-19 09:59 IST | Dataset and prototype | Preparation complete, training started
+Goal: Verify what real data supports, then test inputs before fitting.
+Files: data/processed/manifest.csv, classes.json and five NPZ splits,
+results/metrics/dataset.json, results/graphs/distribution.png, app.py,
+training/evaluate_model.py and tests/test_rules.py.
+Commands: python -m training.download completed 96 chunks and ZIP CRC checks.
+python -m training.prepare_dataset <archive> read 2,849 images and rejected
+zero unreadable files. The early index counts included directory entries.
+The image inventory is authoritative. 400 exact repeats are included in the
+duplicate/conflict filtering. 509 redundant and 16 conflicting rows were set
+aside plus 1,359 mixed other images. The four target brands have 137 train,
+34 validation and 213 test images. Other named brands supply 293 calibration
+and 288 test images. Paths and hashes stay local. No paired URLs were found.
+Decision: Choose four brands with documented sign-in hosts and at least 20
+remaining training images each. A larger set would include thinner classes.
+Commands and evidence: python -m compileall -q app.py training src passed.
+Streamlit AppTest loaded with no exception. python -m pytest tests/test_rules.py
+-q passed 40 tests in 0.79 s. Started python -m training.train_model followed
+by python -m training.evaluate_model only on success. No results claimed yet.
+Lesson: Folder counts can overstate how many distinct examples a CNN sees.
+Next: Check smoke run, threshold, reload, test report and the upload workflow.
+
+2026-12-19 10:00 IST | Training, evaluation and tests | Main model saved, one failing test
+Goal: Fit only real brand examples and measure recognition separately from risk.
+Files: models/{brand.keras,best_head.weights.h5,metadata.json}, results/metrics/
+{history,training,evaluation,mistakes,classification_report}.json, results/graphs/
+{learning,confusion}.png, data/processed/mistakes.png, tests/test_app.py,
+tests/test_dataset.py, training/compare_cnn.py.
+Commands: python -m training.train_model ran a disposable 16-image smoke batch
+(loss 1.8610), then 11 epochs. Best validation loss 0.7824 at epoch 5. 37.61 s
+reported by the training timer. Reload and class-order checks passed. TensorFlow
+ignored an unsupported dataset thread attribute and continued. Used class weights,
+brightness changes, dropout and early stopping instead of tuning on held-out data.
+The 0.91 cutoff balances correct retained validation examples against rejection
+of unsupported brands. python -m training.evaluate_model scored 147/213 top-1,
+macro F1 0.6731. Accepted 63/213 with 62 correct and rejected 253/288 unsupported.
+Phishing accuracy is unmeasured. Started python -m training.compare_cnn with an
+independent small network to check how much pretrained features help.
+Problem: python -m pytest -q -rs returned 44 passed, 1 failed. A corrupt-model
+test changed the app folder, but the loader still used a default bound at import.
+Lesson: Path checks and the actual load must use the same path. The two mixed
+other/PayPal similarity groups also show why "other" needs careful review.
+Status and next: Pass the folder explicitly, retest and verify the local server.
+
+2026-12-19 10:04 IST | Integration and comparison | Dashboard verified
+Goal: Check the full interface and explain the model without overstating it.
+Files: app.py, src/explain.py, tests/test_app.py, training/demo_samples.py,
+data/processed/demo/* and results/metrics/baseline.json.
+Work: Passed the selected model folder into the cached loader. Added optional
+Grad-CAM from MobileNetV2's final convolutional activation. It highlights
+positive contributions to a brand score. It cannot find malicious content.
+Commands and results: python -m training.compare_cnn trained from scratch for
+12 epochs in 11.58 s. It got 100/213 correct with macro F1 0.4743 versus
+147/213 and 0.6731 for transfer learning. Same splits, augmentation, balancing,
+epoch cap and patience. These are one-run comparisons, not general guarantees.
+python -m training.demo_samples <archive> copied four accepted validation
+images and one rejected non-target case. They are selected illustrations.
+Problem: python -m pytest -q -rs passed the folder check but a new assertion
+used an unsupported Streamlit image lookup. 44 passed, 1 failed. Switched to a
+visible caption emitted only after a successful overlay. Rerun passed all
+45 tests in 10.50 s including actual uploads, match, mismatch and clearing.
+Started python -m streamlit run app.py on 127.0.0.1:8501. Health returned ok.
+Browser connector unavailable. Verified scanner and charts visually through a
+separate DuckDuckGo tab and returned to the scanner.
+Lesson: Test user-visible results and report how often a classifier abstains.
+Status and next: Working app. Finish the README, results and viva notes.
+
+2026-12-19 10:07 IST | Documentation and handoff | All requested local phases completed
+Goal: Make it possible to launch, explain and reproduce the experiment.
+Files changed: README.md, RESULTS.md, VIVA_NOTES.md, tests/test_app.py and this log.
+Added PowerShell instructions, licensing and data limits, the class table, CNN
+comparison, one mistaken high-score prediction and 25 viva answers. Added an
+integration test for the actual selected PayPal and uncertain demo screenshots.
+Method and why: Show absolute counts alongside ratios because reporting only the
+accepted cases would hide low coverage. Use the saved validation examples for
+a repeatable demonstration instead of simulated predictions or visiting URLs.
+Commands and results: python -m pytest -q -rs passed all 46 tests in 35.90 s,
+including the documented demo. Python checks verified all local documentation
+links, 25 questions, direct dependency versions, three PNGs and the 213-image
+confusion matrix. Invoke-WebRequest to the loopback health endpoint returned ok.
+Removed only the incomplete transfer I created after checking the verified ZIP.
+No new errors. The original prompt remains intact. No Git initialization,
+commit or push. The verified local app was left running on port 8501.
+Lesson: An accurate answer on a small accepted subset is different from coverage
+of all screenshots. End-to-end detection still needs independently labeled pairs.
+Next: Use the README classroom demo. For future research, review newer paired
+data and evaluate false warnings and missed impersonation separately.
+
+
+2026-12-19 11:52 IST | Writable workspace | Local migration
+Goal: Keep a working baseline before adding the API and browser extension.
+Copied 58 project files (161,322,929 bytes) with Python shutil.copyfile.
+Compared SHA-256 hashes for every copy before editing. All matched.
+Kept the original Desktop folder intact as a backup. Skipped local Python,
+pytest and PowerShell caches. The Python environment and raw ZIP stay in
+their existing location. Changed README.md launch instructions and this log.
+Git status showed no local repository. Remote inspection in this session
+failed because GitHub DNS was unavailable. The user saw no remote refs.
+No Git initialization, commit or push. The ignore file excludes data and
+trained models, so cloning the code alone will require rebuilding artifacts.
+Started python -m pytest -q -rs in the new folder to verify relative paths.
+
+2026-12-19 11:54 IST | Migration check | Verified
+The copied project passed all 46 tests in 23.95 seconds with the existing
+Python 3.11 environment (python -m pytest -q -rs). The code CLI returned
+success without a visible new window, so I opened the copy through File >
+Open Folder in a separate VS Code window and verified its title. Restricted
+Mode remains enabled. Only README.md and PROGRESS.txt were edited.
+Lesson: Verify the copy and tests before changing anything in the original.
+Next: Confirm the Git baseline before backend work. Keep the model backup.
+
+2026-12-19 11:56 IST | Git baseline | Ready to commit
+Goal: Save a recovery point before the extension and backend work.
+With user approval, ran git init -b main and git remote add origin for
+Kishan-alt9/5th-sem-DL. Used git add with explicit paths, then reviewed
+git status --ignored and the 42 staged files. Dataset images, arrays, model
+weights and caches stay local. The credential scan hit a dummy URL in
+tests/test_rules.py. Three Markdown line breaks in app.py were preserved.
+No application logic changed. The migrated copy passed 46 tests earlier.
+Git ls-remote could not resolve github.com. A dry run before the initial
+commit also had no main ref yet. Commit first, then push without force
+and verify the remote separately. A local commit alone is not a backup
+on GitHub.

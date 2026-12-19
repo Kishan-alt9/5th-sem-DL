@@ -1,0 +1,104 @@
+{
+  "source": "Phish-IRIS v1",
+  "seed": 42,
+  "brands": [
+    "dropbox",
+    "microsoft",
+    "paypal",
+    "yahoo"
+  ],
+  "counts": {
+    "train": {
+      "dropbox": 30,
+      "microsoft": 21,
+      "paypal": 60,
+      "yahoo": 26
+    },
+    "validation": {
+      "dropbox": 7,
+      "microsoft": 5,
+      "paypal": 15,
+      "yahoo": 7
+    },
+    "test": {
+      "dropbox": 38,
+      "microsoft": 52,
+      "paypal": 82,
+      "yahoo": 41
+    },
+    "unknown_val": {
+      "adobe": 23,
+      "alibaba": 23,
+      "amazon": 10,
+      "apple": 26,
+      "boa": 46,
+      "chase": 46,
+      "dhl": 33,
+      "facebook": 36,
+      "linkedin": 10,
+      "wellsfargo": 40
+    },
+    "unknown_test": {
+      "adobe": 27,
+      "alibaba": 26,
+      "amazon": 9,
+      "apple": 15,
+      "boa": 32,
+      "chase": 34,
+      "dhl": 38,
+      "facebook": 49,
+      "linkedin": 14,
+      "wellsfargo": 44
+    }
+  },
+  "total": 2849,
+  "original": {
+    "train": {
+      "adobe": 43,
+      "alibaba": 50,
+      "amazon": 18,
+      "apple": 49,
+      "boa": 81,
+      "chase": 74,
+      "dhl": 67,
+      "dropbox": 75,
+      "facebook": 87,
+      "linkedin": 24,
+      "microsoft": 65,
+      "other": 399,
+      "paypal": 121,
+      "wellsfargo": 89,
+      "yahoo": 70
+    },
+    "val": {
+      "adobe": 27,
+      "alibaba": 26,
+      "amazon": 11,
+      "apple": 15,
+      "boa": 35,
+      "chase": 37,
+      "dhl": 42,
+      "dropbox": 40,
+      "facebook": 57,
+      "linkedin": 14,
+      "microsoft": 53,
+      "other": 998,
+      "paypal": 93,
+      "wellsfargo": 45,
+      "yahoo": 44
+    }
+  },
+  "status": {
+    "unknown_val": 293,
+    "duplicate": 509,
+    "conflict": 16,
+    "train": 137,
+    "validation": 34,
+    "review": 1359,
+    "unknown_test": 288,
+    "test": 213
+  },
+  "exact_repeats": 400,
+  "phash_max_distance": 4,
+  "paired_urls": false
+}

@@ -1,0 +1,464 @@
+[
+  {
+    "manifest_index": 1505,
+    "actual": "dropbox",
+    "top_brand": "paypal",
+    "score": 0.65346759557724,
+    "abstained": true
+  },
+  {
+    "manifest_index": 1506,
+    "actual": "dropbox",
+    "top_brand": "paypal",
+    "score": 0.4285967946052551,
+    "abstained": true
+  },
+  {
+    "manifest_index": 1508,
+    "actual": "dropbox",
+    "top_brand": "paypal",
+    "score": 0.5383592247962952,
+    "abstained": true
+  },
+  {
+    "manifest_index": 1510,
+    "actual": "dropbox",
+    "top_brand": "paypal",
+    "score": 0.5922520160675049,
+    "abstained": true
+  },
+  {
+    "manifest_index": 1511,
+    "actual": "dropbox",
+    "top_brand": "paypal",
+    "score": 0.4831930994987488,
+    "abstained": true
+  },
+  {
+    "manifest_index": 1512,
+    "actual": "dropbox",
+    "top_brand": "paypal",
+    "score": 0.4681118428707123,
+    "abstained": true
+  },
+  {
+    "manifest_index": 1513,
+    "actual": "dropbox",
+    "top_brand": "microsoft",
+    "score": 0.3538915812969208,
+    "abstained": true
+  },
+  {
+    "manifest_index": 1515,
+    "actual": "dropbox",
+    "top_brand": "paypal",
+    "score": 0.6714106202125549,
+    "abstained": true
+  },
+  {
+    "manifest_index": 1517,
+    "actual": "dropbox",
+    "top_brand": "paypal",
+    "score": 0.8978251814842224,
+    "abstained": true
+  },
+  {
+    "manifest_index": 1518,
+    "actual": "dropbox",
+    "top_brand": "paypal",
+    "score": 0.8277668952941895,
+    "abstained": true
+  },
+  {
+    "manifest_index": 1519,
+    "actual": "dropbox",
+    "top_brand": "paypal",
+    "score": 0.3472246825695038,
+    "abstained": true
+  },
+  {
+    "manifest_index": 1521,
+    "actual": "dropbox",
+    "top_brand": "microsoft",
+    "score": 0.41795623302459717,
+    "abstained": true
+  },
+  {
+    "manifest_index": 1525,
+    "actual": "dropbox",
+    "top_brand": "paypal",
+    "score": 0.5126632452011108,
+    "abstained": true
+  },
+  {
+    "manifest_index": 1528,
+    "actual": "dropbox",
+    "top_brand": "paypal",
+    "score": 0.7488239407539368,
+    "abstained": true
+  },
+  {
+    "manifest_index": 1534,
+    "actual": "dropbox",
+    "top_brand": "paypal",
+    "score": 0.6168781518936157,
+    "abstained": true
+  },
+  {
+    "manifest_index": 1538,
+    "actual": "dropbox",
+    "top_brand": "paypal",
+    "score": 0.5714869499206543,
+    "abstained": true
+  },
+  {
+    "manifest_index": 1544,
+    "actual": "dropbox",
+    "top_brand": "paypal",
+    "score": 0.6498972773551941,
+    "abstained": true
+  },
+  {
+    "manifest_index": 1616,
+    "actual": "microsoft",
+    "top_brand": "dropbox",
+    "score": 0.5507686734199524,
+    "abstained": true
+  },
+  {
+    "manifest_index": 1620,
+    "actual": "microsoft",
+    "top_brand": "paypal",
+    "score": 0.3308415114879608,
+    "abstained": true
+  },
+  {
+    "manifest_index": 1621,
+    "actual": "microsoft",
+    "top_brand": "dropbox",
+    "score": 0.4358251988887787,
+    "abstained": true
+  },
+  {
+    "manifest_index": 1624,
+    "actual": "microsoft",
+    "top_brand": "dropbox",
+    "score": 0.4469878375530243,
+    "abstained": true
+  },
+  {
+    "manifest_index": 1625,
+    "actual": "microsoft",
+    "top_brand": "dropbox",
+    "score": 0.8462201356887817,
+    "abstained": true
+  },
+  {
+    "manifest_index": 1626,
+    "actual": "microsoft",
+    "top_brand": "paypal",
+    "score": 0.5148583650588989,
+    "abstained": true
+  },
+  {
+    "manifest_index": 1627,
+    "actual": "microsoft",
+    "top_brand": "dropbox",
+    "score": 0.8444247245788574,
+    "abstained": true
+  },
+  {
+    "manifest_index": 1630,
+    "actual": "microsoft",
+    "top_brand": "dropbox",
+    "score": 0.9338734745979309,
+    "abstained": false
+  },
+  {
+    "manifest_index": 1635,
+    "actual": "microsoft",
+    "top_brand": "yahoo",
+    "score": 0.7514770030975342,
+    "abstained": true
+  },
+  {
+    "manifest_index": 1641,
+    "actual": "microsoft",
+    "top_brand": "yahoo",
+    "score": 0.7435318231582642,
+    "abstained": true
+  },
+  {
+    "manifest_index": 1642,
+    "actual": "microsoft",
+    "top_brand": "dropbox",
+    "score": 0.5216534733772278,
+    "abstained": true
+  },
+  {
+    "manifest_index": 1648,
+    "actual": "microsoft",
+    "top_brand": "yahoo",
+    "score": 0.826248288154602,
+    "abstained": true
+  },
+  {
+    "manifest_index": 1649,
+    "actual": "microsoft",
+    "top_brand": "dropbox",
+    "score": 0.45391061902046204,
+    "abstained": true
+  },
+  {
+    "manifest_index": 1650,
+    "actual": "microsoft",
+    "top_brand": "paypal",
+    "score": 0.5424352288246155,
+    "abstained": true
+  },
+  {
+    "manifest_index": 1652,
+    "actual": "microsoft",
+    "top_brand": "yahoo",
+    "score": 0.5079611539840698,
+    "abstained": true
+  },
+  {
+    "manifest_index": 1654,
+    "actual": "microsoft",
+    "top_brand": "yahoo",
+    "score": 0.5943578481674194,
+    "abstained": true
+  },
+  {
+    "manifest_index": 1656,
+    "actual": "microsoft",
+    "top_brand": "paypal",
+    "score": 0.5448198318481445,
+    "abstained": true
+  },
+  {
+    "manifest_index": 1657,
+    "actual": "microsoft",
+    "top_brand": "paypal",
+    "score": 0.36307480931282043,
+    "abstained": true
+  },
+  {
+    "manifest_index": 1660,
+    "actual": "microsoft",
+    "top_brand": "yahoo",
+    "score": 0.6754444241523743,
+    "abstained": true
+  },
+  {
+    "manifest_index": 1661,
+    "actual": "microsoft",
+    "top_brand": "paypal",
+    "score": 0.485291987657547,
+    "abstained": true
+  },
+  {
+    "manifest_index": 1666,
+    "actual": "microsoft",
+    "top_brand": "yahoo",
+    "score": 0.7981069684028625,
+    "abstained": true
+  },
+  {
+    "manifest_index": 1668,
+    "actual": "microsoft",
+    "top_brand": "dropbox",
+    "score": 0.3817192614078522,
+    "abstained": true
+  },
+  {
+    "manifest_index": 2670,
+    "actual": "paypal",
+    "top_brand": "microsoft",
+    "score": 0.551975429058075,
+    "abstained": true
+  },
+  {
+    "manifest_index": 2686,
+    "actual": "paypal",
+    "top_brand": "yahoo",
+    "score": 0.31037217378616333,
+    "abstained": true
+  },
+  {
+    "manifest_index": 2689,
+    "actual": "paypal",
+    "top_brand": "dropbox",
+    "score": 0.40707358717918396,
+    "abstained": true
+  },
+  {
+    "manifest_index": 2693,
+    "actual": "paypal",
+    "top_brand": "dropbox",
+    "score": 0.3025868535041809,
+    "abstained": true
+  },
+  {
+    "manifest_index": 2694,
+    "actual": "paypal",
+    "top_brand": "microsoft",
+    "score": 0.4853673577308655,
+    "abstained": true
+  },
+  {
+    "manifest_index": 2712,
+    "actual": "paypal",
+    "top_brand": "dropbox",
+    "score": 0.526810884475708,
+    "abstained": true
+  },
+  {
+    "manifest_index": 2718,
+    "actual": "paypal",
+    "top_brand": "dropbox",
+    "score": 0.4547053873538971,
+    "abstained": true
+  },
+  {
+    "manifest_index": 2720,
+    "actual": "paypal",
+    "top_brand": "yahoo",
+    "score": 0.6457653045654297,
+    "abstained": true
+  },
+  {
+    "manifest_index": 2724,
+    "actual": "paypal",
+    "top_brand": "dropbox",
+    "score": 0.4873669147491455,
+    "abstained": true
+  },
+  {
+    "manifest_index": 2728,
+    "actual": "paypal",
+    "top_brand": "yahoo",
+    "score": 0.6845276951789856,
+    "abstained": true
+  },
+  {
+    "manifest_index": 2729,
+    "actual": "paypal",
+    "top_brand": "dropbox",
+    "score": 0.8811987638473511,
+    "abstained": true
+  },
+  {
+    "manifest_index": 2731,
+    "actual": "paypal",
+    "top_brand": "yahoo",
+    "score": 0.49274036288261414,
+    "abstained": true
+  },
+  {
+    "manifest_index": 2732,
+    "actual": "paypal",
+    "top_brand": "dropbox",
+    "score": 0.5584621429443359,
+    "abstained": true
+  },
+  {
+    "manifest_index": 2738,
+    "actual": "paypal",
+    "top_brand": "microsoft",
+    "score": 0.8902085423469543,
+    "abstained": true
+  },
+  {
+    "manifest_index": 2741,
+    "actual": "paypal",
+    "top_brand": "dropbox",
+    "score": 0.6426219940185547,
+    "abstained": true
+  },
+  {
+    "manifest_index": 2743,
+    "actual": "paypal",
+    "top_brand": "yahoo",
+    "score": 0.4534783661365509,
+    "abstained": true
+  },
+  {
+    "manifest_index": 2752,
+    "actual": "paypal",
+    "top_brand": "dropbox",
+    "score": 0.5527623295783997,
+    "abstained": true
+  },
+  {
+    "manifest_index": 2754,
+    "actual": "paypal",
+    "top_brand": "microsoft",
+    "score": 0.7805535197257996,
+    "abstained": true
+  },
+  {
+    "manifest_index": 2757,
+    "actual": "paypal",
+    "top_brand": "yahoo",
+    "score": 0.5477797985076904,
+    "abstained": true
+  },
+  {
+    "manifest_index": 2759,
+    "actual": "paypal",
+    "top_brand": "yahoo",
+    "score": 0.47526970505714417,
+    "abstained": true
+  },
+  {
+    "manifest_index": 2817,
+    "actual": "yahoo",
+    "top_brand": "microsoft",
+    "score": 0.5318651795387268,
+    "abstained": true
+  },
+  {
+    "manifest_index": 2820,
+    "actual": "yahoo",
+    "top_brand": "dropbox",
+    "score": 0.39334237575531006,
+    "abstained": true
+  },
+  {
+    "manifest_index": 2824,
+    "actual": "yahoo",
+    "top_brand": "microsoft",
+    "score": 0.4505043029785156,
+    "abstained": true
+  },
+  {
+    "manifest_index": 2828,
+    "actual": "yahoo",
+    "top_brand": "dropbox",
+    "score": 0.47450995445251465,
+    "abstained": true
+  },
+  {
+    "manifest_index": 2840,
+    "actual": "yahoo",
+    "top_brand": "microsoft",
+    "score": 0.37869179248809814,
+    "abstained": true
+  },
+  {
+    "manifest_index": 2843,
+    "actual": "yahoo",
+    "top_brand": "microsoft",
+    "score": 0.6403414011001587,
+    "abstained": true
+  },
+  {
+    "manifest_index": 2845,
+    "actual": "yahoo",
+    "top_brand": "microsoft",
+    "score": 0.3712402284145355,
+    "abstained": true
+  }
+]

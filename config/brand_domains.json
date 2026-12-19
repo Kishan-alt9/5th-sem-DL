@@ -1,0 +1,41 @@
+{
+  "dropbox": {
+    "hosts": [
+      "www.dropbox.com",
+      "dropbox.com"
+    ],
+    "sources": [
+      "https://www.dropbox.com/login",
+      "https://help.dropbox.com/account-access/sign-in-out"
+    ],
+    "reviewed": "2026-12-19"
+  },
+  "microsoft": {
+    "hosts": [
+      "login.live.com",
+      "login.microsoftonline.com"
+    ],
+    "sources": [
+      "https://learn.microsoft.com/en-us/entra/identity-platform/reference-msa-server-side-api"
+    ],
+    "reviewed": "2026-12-19"
+  },
+  "paypal": {
+    "hosts": [
+      "www.paypal.com"
+    ],
+    "sources": [
+      "https://www.paypal.com/signin"
+    ],
+    "reviewed": "2026-12-19"
+  },
+  "yahoo": {
+    "hosts": [
+      "login.yahoo.com"
+    ],
+    "sources": [
+      "https://help.yahoo.com/kb/new-yahoo-mail/information-xfinity-comcastnet-email-accounts-moving-yahoo-mail-sln36803.html"
+    ],
+    "reviewed": "2026-12-19"
+  }
+}

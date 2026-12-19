@@ -1,0 +1,26 @@
+{
+  "labels": [
+    "dropbox",
+    "microsoft",
+    "paypal",
+    "yahoo"
+  ],
+  "size": 224,
+  "preprocessing": "RGB/127.5-1",
+  "threshold": 0.91,
+  "seed": 42,
+  "batch": 16,
+  "backbone": "MobileNetV2 ImageNet frozen",
+  "objective": 0.6478618751254768,
+  "validation_correct_retained": 0.4117647058823529,
+  "validation_unknown_rejected": 0.8839590443686007,
+  "validation_known": 34,
+  "validation_unknown": 293,
+  "best_epoch": 5,
+  "smoke": {
+    "accuracy": 0.0625,
+    "loss": 1.86102294921875
+  },
+  "tensorflow": "2.20.0",
+  "training_seconds": 37.61
+}

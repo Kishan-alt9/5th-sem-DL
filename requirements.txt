@@ -1,0 +1,12 @@
+streamlit==1.68.0
+Pillow==12.3.0
+idna==3.22
+numpy==2.2.6
+tensorflow==2.20.0
+keras==3.16.0
+protobuf==6.33.6
+scikit-learn==1.8.0
+matplotlib==3.11.2
+ImageHash==4.3.2
+requests==2.34.2
+pytest==9.2.0

@@ -1,0 +1,1 @@
+"""Offline PhishVision components."""
