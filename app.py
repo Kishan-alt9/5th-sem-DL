@@ -8,6 +8,7 @@ from src.domain_verifier import parse_hostname
 from src.paths import GRAPHS, METRICS, MODELS
 from src.preprocessing import decode_screenshot
 from src.threat_analyzer import assess
+from src.safety import inspect_site
 
 st.set_page_config(page_title="PhishVision • Visual phishing detection", layout="wide",
                    page_icon=":material/shield_lock:")
@@ -68,8 +69,25 @@ def analyze(image, url):
     return assess(url, prediction.brand), prediction
 
 
+def show_site(site):
+    notify = {"alert": st.error, "warning": st.warning, "neutral": st.info}[site["level"]]
+    notify(f"**{site['title']}**  \n{site['reason']}")
+    f, visual = site["feed"], site["visual"]
+    status = "Match" if f["matched"] else "No match"
+    if f["state"] == "unavailable":
+        st.caption("Threat list unavailable. Run python -m training.update_threats")
+    else:
+        st.caption(f"HaGeZi TIF Mini / {status} / {f['entries']:,} entries / {f['state']} / {f['age_hours']} h old")
+    if "score" in visual:
+        st.caption(f"Page layout / {visual['state']} / score {visual['score']:.1%} / review at {visual['advisory']:.1%}, elevated at {visual['threshold']:.1%}. This is not a risk probability.")
+    else:
+        st.caption("Page layout / "+visual["state"])
+    if site["http"]:
+        st.warning("Unencrypted HTTP. Avoid entering sensitive details.")
+
+
 def show_report(result, prediction):
-    color = {"Possible impersonation": st.error, "No mismatch detected": st.success,
+    color = {"Possible impersonation": st.error, "No mismatch detected": st.info,
              "Invalid input": st.error}.get(result.decision, st.warning)
     color(f"**{result.decision}**  \n{result.reason}")
     left, right = st.columns(2)
@@ -92,7 +110,7 @@ def scanner():
     inputs, report = st.columns([1, 1], gap="large")
     with inputs.container(border=True):
         st.subheader("Website scanner")
-        st.caption("Use a screenshot without personal details. The URL is never opened.")
+        st.caption("Paste an address to check its domain without visiting it. Add a redacted screenshot for visual checks.")
         upload = st.file_uploader("Website screenshot", type=["png", "jpg", "jpeg"],
                                   max_upload_size=10, key="screenshot")
         image = None
@@ -110,13 +128,25 @@ def scanner():
         clicked = st.button("Analyse", type="primary", icon=":material/search:", width="stretch")
     with report.container(border=True):
         st.subheader("Analysis report")
-        if clicked and (upload is None or not url):
-            st.warning("Insufficient information. Provide both a screenshot and a URL.")
+        if clicked and not url:
+            st.warning("Insufficient information. Provide a URL.")
+        elif clicked and upload is None:
+            try:
+                site = inspect_site(url)
+                show_site(site)
+                st.code(site["host"],language=None)
+                st.caption("Domain only. Paths and downloads are not inspected.")
+            except ValueError as exc:
+                st.error("Invalid input. " + str(exc))
         elif clicked and image is None:
             st.error("Invalid input. Replace the unreadable screenshot.")
         elif clicked:
             with st.spinner("Checking the screenshot and hostname…"):
                 result, prediction = analyze(image, url)
+            if result.hostname:
+                show_site(inspect_site(url, image, result))
+                st.divider()
+                st.caption("SEPARATE BRAND CHECK")
             show_report(result, prediction)
             if explain and prediction and prediction.brand:
                 from src.explain import grad_cam
@@ -135,9 +165,9 @@ def scanner():
         else:
             st.caption("Your results will appear here after analysis.")
             st.divider()
-            st.markdown("**01 &nbsp; Recognize the brand**")
-            st.caption("Compare the screenshot with the visual patterns learned during training.")
-            st.markdown("**02 &nbsp; Check the hostname**")
+            st.markdown("**01 &nbsp; Check the domain**")
+            st.caption("Look up the hostname in a local threat list. No visit needed.")
+            st.markdown("**02 &nbsp; Screen the layout**")
             st.caption("Compare the exact host with the brand’s reviewed login addresses.")
             st.markdown("**03 &nbsp; Explain the decision**")
             st.caption("See the evidence, uncertainty and a suggested next step.")
@@ -145,7 +175,19 @@ def scanner():
 
 
 def performance():
-    st.subheader("Model performance")
+    if (METRICS/"screen.json").exists():
+        screen = json.loads((METRICS/"screen.json").read_text())
+        scores = screen["test_results"]
+        st.subheader("Experimental page screening")
+        st.write(f"At the elevated cutoff, on {screen['test']} historical screenshots the model flagged "
+                 f"{scores['tp']} of {scores['tp']+scores['fn']} phishing examples and "
+                 f"{scores['fp']} of {scores['tn']+scores['fp']} comparison images.")
+        if "advisory" in screen:
+            a = screen["advisory"]["test"]
+            st.write(f"Including lower-confidence review prompts, the tool flagged {a['tp']} phishing and {a['fp']} comparison images on the same set.")
+        st.caption("Phish-IRIS 2018. Login layouts can trigger false positives. These results do not measure malware detection.")
+
+    st.subheader("Brand model performance")
     if not (METRICS / "evaluation.json").exists():
         st.info("No saved evaluation yet. Metrics appear after testing on held-out images.")
         return
@@ -181,7 +223,7 @@ Microsoft, PayPal and Yahoo from Phish-IRIS screenshots.
 
 **Domain method**  
 Python isolates the hostname without visiting the URL. Only an exact match with
-a reviewed entry counts. An uncertain prediction produces no domain verdict.
+a reviewed entry counts. The local HaGeZi feed checks reported threats independently of brand recognition. A separate experimental model screens screenshots across brands.
 
 **Limits**  
 Historical screenshots may look different from current sites. A legitimate third-party

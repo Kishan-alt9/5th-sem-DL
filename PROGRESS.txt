@@ -185,3 +185,58 @@ Git ls-remote could not resolve github.com. A dry run before the initial
 commit also had no main ref yet. Commit first, then push without force
 and verify the remote separately. A local commit alone is not a backup
 on GitHub.
+
+2026-12-19 11:56 IST | Git publication | Baseline saved
+Commit 940c572 contains 42 files. git push -u origin main in the terminal
+failed with a DNS error. VS Code Source Control > Publish Branch succeeded
+on the configured origin without force. git reflog showed update by push.
+git rev-parse HEAD origin/main returned the same commit. git rev-list
+--left-right --count HEAD...origin/main reported 0 and 0. git fsck passed.
+Only .gitkeep files were tracked under data and models. The original
+workspace remains a separate backup. This note follows the initial push.
+Next task: Build the local API and extension on a feature branch.
+2026-12-19 12:03 IST | Created feature/browser-extension. New .venv shares the existing 3.11 ML packages. Online pip failed and cached pydantic_core targets 3.13. Removed incompatible packages from .venv and added Starlette fallback for identical local API routes. Added src/api.py and tests/test_api.py. Running pytest before integration.
+
+2026-12-19 12:04 IST | Extension and API | Local verification
+Added extension/ popup and manifest, start.cmd, requirements, README and
+tests/popup.cjs. Click-only tab capture reduces exposure. Only the visible
+image and hostname are sent to loopback, with no screenshot storage.
+.venv Python -m pytest -q -rs passed 48 tests with one httpx deprecation
+warning. node --check extension/popup.js passed. Separate sandbox sessions
+could not reach port 8000. Started Uvicorn and node tests/popup.cjs together
+on test port 18763. Four checks passed with simulated Chrome and the actual
+model (match, mismatch, changed tab, restricted page). Stopped test servers.
+Starlette was tested. FastAPI and actual Chrome capture remain unverified.
+Next: Launch start.cmd in Windows and load extension/ unpacked in Chrome.
+2026-12-19 12:20 IST | Checked five demo images before and after JPEG quality 92. Same four recognized, uncertain stayed below threshold. Kept cutoff and added independent reviewed hostname checks and three visual scores in classifier, API and popup. Manual selection avoids guessing when visual confidence is low.
+2026-12-19 12:20 IST | pytest -q passed 49 with one test client deprecation warning. node tests/popup.cjs with Uvicorn port 18763 passed six checks using real model and simulated Chrome, including listed and unlisted host on uncertain image. Live Chrome retest requires API restart and extension reload. No retraining or accuracy improvement claimed.
+2026-12-19 17:19 IST | Broader coverage. Confirmed 1,359 other examples in the existing manifest. Added training/train_screen.py to train a separate binary head on the frozen encoder. Excluded Amazon, Facebook and DHL during fitting and tuning. Keep brand model intact. Initial feed download check failed (DNS). Use offline matching and an explicit feed refresh.
+2026-12-19 17:24 IST | Installed 126000 entries from the published HaGeZi TIF Mini list via a verified text snapshot after DNS failure. Confirmed text-only match, negative control and ignored cache path. Added reputation.py, update_threats.py, safety.py, host-only API and Streamlit checks plus popup screening. List hits take precedence. Testing offline.
+2026-12-19 17:26 IST | Training completed. 586 train, 166 validation, 1493 held-out. Validation cutoff 0.823 flagged 175/501 phishing and 17/992 comparison screenshots. Missed most unfamiliar examples. Running a second exploratory sensitivity check. pytest first run 53 passed and one failed because Streamlit resolved test path under tests. Fixed with absolute app path.
+
+2026-12-19 17:29 IST | v2 testing and handoff
+Re-scored with python -m training.train_screen ARCHIVE --rescore. The review
+cutoff (0.518) maximized validation balanced accuracy. Including that tier
+flagged 392/501 phishing and 155/992 comparison images. Only 50/96 phishing
+screens from withheld brands were flagged. This second analysis uses the
+same test set and is exploratory. See RESULTS.md and results/metrics/screen.json.
+Updated README.md, VIVA_NOTES.md, app.py, tests, extension and start.cmd.
+Full pytest rerun: 54 passed, one httpx deprecation warning. Node popup
+against local Starlette with simulated Chrome passed, including skip-capture
+on a listed hostname. Loaded updated model on all five demo images and verified
+a text-only match in Streamlit. No flagged pages were opened. Kept cache
+and model local. Live Chrome and online auto-refresh not tested successfully
+here. Restart the servers and reload the unpacked extension for v2. Next:
+validate on a newer independently labelled set before making accuracy claims.
+2026-12-19 17:49 IST | Popup review. Read PROGRESS.txt, AGENTS.md, git status, extension, API and tests. The popup always printed the top guesses on rejection and asked for a login on every unknown page. The CSS limited the inner result to 385px while the full popup could exceed Chrome's height. Plan: remove rejected guesses, keep evidence accessible, and avoid premature results while the screen is being checked. No model changes yet.
+2026-12-19 17:51 IST | Version 2.1 popup. Replaced popup.html, popup.css and popup.js. Removed double scrolling, rejected brand rankings and the login picker. Added one verdict with expandable evidence. Wait for the page check before showing a neutral result. Keep warnings and incomplete states visible. No new permissions. node --check extension/popup.js passed. Headless Chrome exited early, so using Edge with a separate temporary profile for local layout checks. Next: verify real API and browser layout.
+2026-12-19 17:54 IST | Kishan requested minimal dark and React. The earlier light preview was a temporary mockup in Edge. Chose React for both interfaces to share verdicts, with Streamlit kept as an optional fallback. npm install in frontend added React, React DOM, Lucide, esbuild and Playwright Core. Added fixed dashboard routes, local metrics and optional Grad-CAM in src/api.py. Keep one loopback server so the extension needs no second application. Next: build UI and validate.
+2026-12-19 17:58 IST | React build and routes. Added frontend/, rewrote extension UI, changed start.cmd to build and launch one server, added tests/test_react.py. First npm run build warned that popup.jsx imported itself. Fixed with explicit popup.js, rebuilt cleanly. python -m pytest -q -rs passed 57 with an httpx deprecation warning. Playwright's default launch closed early. A separate temporary Edge test profile worked with its local test pipe via CDP. Next: exercise the built UI against the real local models.
+2026-12-19 18:00 IST | Browser test. First node tests/popup.cjs passed assertions, then Windows held the Edge profile during cleanup (EPERM). Added graceful shutdown before cleanup, checked a 375px viewport and improved link-only wording. Rebuilt React and reran against Uvicorn on port 18763. Dashboard, Grad-CAM, model metrics, popup and skipped capture passed with exit code 0. node --test frontend/scan.test.mjs passed 3 tests including a replay of the rejected brand scores reported by the user. No real site visited. Next: update launch documentation and verify start.cmd.
+2026-12-19 18:01 IST | React handoff. Updated README.md and VIVA_NOTES.md. git diff --check found only CRLF notices. The existing PhishVision service on 8000 was left running. Tested a copy of start.cmd on 18768 with offline refresh disabled, verified dashboard HTML and stopped it cleanly. Default startup now serves React instead of opening Streamlit. No model retraining, Git commit or push. Next: stop old terminals, run .\\start.cmd and reload the unpacked extension in Chrome. Live Chrome capture is still unverified for this version.
+2026-12-19 18:09 IST | Dashboard redesign. Inspected Git status, instructions, React and Python code. Ran src.api.infer offline on the PayPal and uncertain demos against two hostname inputs, with and without Grad-CAM. Domain-only checks found no match. PayPal on an unrelated host triggered possible impersonation, and the reviewed host gave mixed signals because the layout also triggered. The uncertain demo had no accepted brand. Switching Grad-CAM on left all four scores and site reports unchanged. Keep real screenshot checks and expose the explanation separately. Next: add a detailed dashboard without expanding the extension popup.
+2026-12-19 18:12 IST | Built frontend/dashboard.jsx, dashboard.css, metrics.jsx, report.jsx and a shared result slot. Updated tests/popup.cjs. Node build and all 3 frontend tests passed. Python passed 57 tests with one Starlette httpx warning. Uvicorn on 18763 with Edge passed report privacy, mobile width, Grad-CAM, mismatched login, model results and popup checks. Visual review found the PayPal match and layout warning needed a clearer combined explanation. Next: clarify that case and verify pasting and served assets.
+2026-12-19 18:13 IST | Dashboard handoff. Updated frontend/scan.js and tests for a reviewed login with a strong layout warning. Fixed screenshot paste when the form is not focused. Updated README.md. npm --prefix frontend run build, node --test frontend/scan.test.mjs (4 passed), and Edge UI integration on 18763 passed. Local port 8000 served the exact new HTML, CSS and JS. git diff --check had only line-ending notices. No training or Git publication. Refresh the dashboard. Actual tab capture in Chrome was simulated in this test. Next: validate on newer independent pages before making detection claims.
+2026-12-19 18:39 IST | Performance dashboard. Read progress, instructions, current results, trained model code and Git status. git ls-remote showed origin/main at 940c572 with no published feature branch. The two stored cutoffs cannot fill an honest interactive slider. Re-run frozen inference on the existing test split and export counts only, keeping thresholds and weights unchanged. Research newer screenshot datasets separately.
+2026-12-19 18:40 IST | python -m training.performance ARCHIVE verified all 1493 held-out image hashes and both saved operating points. Added training/performance.py and results/metrics/sensitivity.json. Kept only grouped warning counts for 1001 cutoffs. Phish360 appears suitable for legitimate-login comparisons. No new dataset fetched or used. Next: build a read-only performance view with clear explanations.
+2026-12-19 18:44 IST | Interactive Performance view and publication prep. Updated frontend/metrics.jsx, metrics.css, performance.js, dashboard navigation, tests, README and viva notes. Added DATASETS.md with Phish360 as first choice, two backups and a frozen evaluation plan. npm build passed. node --test passed 7 tests. pytest -q -rs passed 59 with one Starlette deprecation warning. The local Edge test with simulated Chrome passed slider endpoints, reset, hash link, clickable outcomes and charts at widths 320 to 1120. The live API on 8000 served the built JS. Git push dry run hit a Windows Git credential helper error. Publish the current feature branch via VS Code and verify the remote hash. Preserve existing ignore rules for data, model binaries and environments.

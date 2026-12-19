@@ -14,6 +14,7 @@ from src.preprocessing import SIZE, model_input, resize
 class Prediction:
     brand: str | None
     confidence: float
+    candidates: tuple = ()
 
 
 def interpret(scores, labels, threshold):
@@ -23,7 +24,8 @@ def interpret(scores, labels, threshold):
         raise ValueError("Invalid model output.")
     winner = int(scores.argmax())
     score = float(scores[winner])
-    return Prediction(labels[winner] if score >= threshold else None, score)
+    ranked = tuple((labels[i], float(scores[i])) for i in np.argsort(-scores)[:3])
+    return Prediction(labels[winner] if score >= threshold else None, score, ranked)
 
 
 def load_classifier(folder: Path = MODELS):

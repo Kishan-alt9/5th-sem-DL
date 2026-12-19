@@ -3,54 +3,131 @@
 **Visual Phishing Detection Using Deep Learning and Brand Impersonation Analysis**
 
 A copied login page can look familiar while its address belongs to someone else.
-PhishVision asks two separate questions. Which brand does this screenshot resemble?
-Does the supplied hostname appear on that brand's reviewed list?
+PhishVision checks public web addresses against a local domain threat list.
+A second MobileNetV2 model screens screenshots for phishing-like layouts,
+including pages outside the four brands that can be identified by name.
 
 This local Windows mini project recognizes **Dropbox, Microsoft, PayPal and Yahoo**.
 The scanner reads an uploaded screenshot in memory. It never visits the supplied
 address, collects passwords or writes uploads to disk. Use a redacted screenshot
 and omit private query strings. The tool cannot establish that a site is safe.
 
+## React quick start
+
+From this project folder on Windows, run `.\start.cmd` and open
+[the React dashboard](http://127.0.0.1:8000/). The same local Python server
+runs inference and serves the dashboard. The launcher builds both React
+interfaces with Node.js and npm. The first install needs internet access.
+After that, the UI loads locally without a CDN. Stop the server with Ctrl+C.
+
+For Chrome, reload PhishVision in `chrome://extensions` after updating.
+Click the toolbar icon to scan the visible tab. **Scan details** shows
+the checks behind the result. **Check a link** checks a pasted address
+without opening it. **Scan tab** returns to the visible page and rescans it.
+The dashboard accepts a screenshot by file picker, drag and drop or paste.
+Use a redacted image of the same page. Expand the threat list, protocol,
+page layout and brand rows to see what ran and why a warning appeared.
+**Save report** downloads a text summary with the hostname and scan time.
+It leaves out paths, query strings, filenames and screenshots. Use **Clear**
+to discard the current form and report. Use **[Performance](http://127.0.0.1:8000/#performance)**
+to compare strong warnings with the broader review prompts. This display
+changes the historical results shown, never the live model settings.
+
+The top assessment combines evidence. A **Threat list match** takes priority.
+A brand mismatch or a similar layout is a prompt to check independently.
+A listed login hostname alone does not prove safety. A missing or stale
+feed is shown explicitly. A domain without a match can still contain
+malicious content. This tool does not analyse downloads, scripts or redirects.
+
+### Interactive performance dashboard
+
+Move the warning slider to review 1,001 settings on the same 1,493 historical
+screenshots. The page explains missed attacks, false alarms and the fraction
+of warnings on phishing examples. Expand the outcome table and select a cell
+for a plain-language explanation. Select a brand for a breakdown of mistakes.
+Open the technical panels for ROC, precision-recall, training curves and the
+custom CNN comparison. Only the brand classifier has saved epoch histories.
+
+The browser bundles the saved aggregate results at build time. The curves
+use 0.1 percentage point steps. The reported ROC AUC uses full-precision
+model scores. Rebuild after changing results. No slider action updates
+the live models or evaluates the domain feed. See [DATASETS.md](DATASETS.md)
+for candidate datasets and the independent evaluation plan.
+
+### Reputation data and privacy
+
+The cache is HaGeZi TIF Mini, from the [published threat feeds](https://github.com/hagezi/dns-blocklists)
+([licence](https://github.com/hagezi/dns-blocklists/blob/main/LICENSE)).
+The list includes phishing, malware, scams and other threats. It cannot tell
+which threat applies to a specific match. Exact DNS names and their children
+are checked offline. No scan sends the address or image off this computer.
+The scanner never connects to addresses found in the list.
+
+At startup a separate updater gets the same public text file for everyone
+from jsDelivr when the list is missing or over eight hours old. Set
+`$env:PHISHVISION_OFFLINE="1"` before launch to skip it. On a long-running
+server run `.\.venv\Scripts\python.exe -m training.update_threats` to refresh.
+The updater checks title, timestamp, count and format before replacing the cache.
+The health endpoint shows availability and age. A fresh clone has no cache.
+
+### Rebuild the page classifier
+
+After preparing the manifest and training the brand model below, run these
+commands in the same PowerShell session with the same archive and interpreter.
+
+```powershell
+& $python -m training.train_screen "$raw\phish-iris.zip"
+& $python -m training.train_screen "$raw\phish-iris.zip" --rescore
+& $python -m training.performance "$raw\phish-iris.zip"
+npm.cmd --prefix frontend run build
+```
+
+This experiment uses the frozen feature extractor only. It excludes three brands
+from training and validation, and uses the original held-out portion for evaluation.
+The named phishing folders and randomly collected other screenshots can differ in
+page type and capture style. The model can learn a login layout instead of malicious
+intent. Use the reported benchmark only for this dataset.
+
 ## Launch on this PC
 
-Open PowerShell and run the following from the project root. If the local server
-is already running, simply open [PhishVision](http://127.0.0.1:8501).
+Use the working checkout and the existing virtual environment.
 
 ```powershell
 Set-Location 'C:\workspace\5th-sem-DL'
-$python = "$env:LOCALAPPDATA\PhishVision\venv311\Scripts\python.exe"
-& $python -m streamlit run app.py --server.address 127.0.0.1 --server.port 8501
+.\start.cmd
 ```
 
-Open http://127.0.0.1:8501 in your browser. The first analysis loads TensorFlow
-and can take a few seconds. Streamlit then reuses the model. Use Ctrl+C to stop
-a foreground launch. The address is limited to this computer. The isolated environment and the 799 MB archive live under "%LOCALAPPDATA%\PhishVision".
-The prepared data, trained weights and demos stay local. A fresh clone needs the reproduction steps below to run the trained scanner.
+Port 8000 serves the dashboard and API. The extension works with the
+dashboard tab closed. The first screenshot can take several seconds while
+TensorFlow loads. The former Streamlit UI is optional for older demos.
+Launch it separately with `.\.venv\Scripts\python.exe -m streamlit run app.py`
+on port 8501 if needed. The launcher no longer starts it.
 
 ## Two-minute offline demonstration
 
-Use **Website Scanner**. Select files from [the local demo folder](data/processed/demo/).
+Open **Scanner**. Select files from [the local demo folder](data/processed/demo/).
 These are selected validation screenshots from a research archive. Treat them as
 inert images. The example addresses below are classroom inputs, unrelated to the
 original capture addresses. Type them into PhishVision only.
 
-1. Upload **paypal.png** and enter `https://www.paypal.com/`. Enable Grad-CAM and
-   press **Analyse**. The saved model recognizes PayPal and the host matches.
-   The highlighted areas help explain the visual decision.
+1. Upload **paypal.png** and enter `https://www.paypal.com/`. Press **Scan page**.
+   The brand and host match, but the historical image also triggers the page
+   model. Compare **Original** and **Brand heatmap**. Grad-CAM highlights
+   areas that influenced the accepted brand. It never changes the verdict.
 2. Keep the image and change the URL to `https://www.paypal.com.unrelated.example/`.
-   Press **Analyse** again. The hostname has extra labels, so the report warns
+   Press **Scan page** again. The hostname has extra labels, so the report warns
    of possible impersonation. The URL is never opened.
 3. Upload **uncertain.png** with `https://unrelated.example/`. The score is below
-   the cutoff, so the visual brand is unknown and verification stops.
-4. Try `not a URL`. The address is rejected. Open **Model Performance** to show
-   what was measured, then **About Project** for the architecture and limitations.
+   the cutoff, so the brand comparison is skipped. The page model still runs.
+4. Try `not a URL`. The address is rejected. Open **Performance** to compare
+   the warning levels and review the brand model results.
 
 A clean checkout excludes local images and model weights. Use the steps below
 to recreate them. A missing or damaged model gives an unavailable result.
 
 ## Install from scratch on Windows 11
 
-Use 64-bit Python 3.11. The tested installation used Python 3.11.7 and TensorFlow
+Install Node.js with npm and use 64-bit Python 3.11. The tested installation used Python 3.11.7 and TensorFlow
 2.20.0 on the CPU. The [TensorFlow installation guide](https://www.tensorflow.org/install/pip)
 explains native Windows GPU limitations and the Visual C++ runtime requirement.
 No CUDA setup is needed for this project. Run these commands from the project
@@ -58,8 +135,10 @@ root on a machine without the prepared environment.
 
 ```powershell
 $homePV = "$env:LOCALAPPDATA\PhishVision"
-py -3.11 -m venv "$homePV\venv311"
-$python = "$homePV\venv311\Scripts\python.exe"
+py -3.11 -m venv .venv
+$python = ".\.venv\Scripts\python.exe"
+npm.cmd --prefix frontend ci
+npm.cmd --prefix frontend run build
 & $python -m pip install --upgrade pip
 & $python -m pip install -r requirements.txt
 & $python -m pip check
@@ -74,7 +153,7 @@ first ImageNet weight fetch require internet. The scanner and subsequent runs
 with local files and cached weights work offline. No dataset websites are visited.
 
 ```powershell
-$python = "$env:LOCALAPPDATA\PhishVision\venv311\Scripts\python.exe"
+$python = ".\.venv\Scripts\python.exe"
 $raw = "$env:LOCALAPPDATA\PhishVision\raw"
 & $python -m training.download $raw
 & $python -m training.prepare_dataset "$raw\phish-iris.zip"
@@ -101,7 +180,9 @@ local path to the same ZIP.
 
 | Component | Responsibility and reason |
 | --- | --- |
-| `app.py`, `.streamlit/config.toml` | Streamlit provides a local interface with a preview, evidence, suggested action and measured graphs, without a separate web backend. |
+| `frontend/`, `extension/` | React dashboard and Chrome popup share scan logic, results and styling. esbuild produces local JS and CSS bundles. |
+| `src/api.py` | Loopback API serves the React dashboard, runs both models and returns optional Grad-CAM images. |
+| `app.py`, `.streamlit/config.toml` | Optional legacy Streamlit demo. |
 | `src/preprocessing.py` | Pillow decodes real PNG/JPEG bytes and checks the 10 MB and 16 megapixel limits. Training and inference share the RGB conversion, bilinear resize and pixel scale. |
 | `src/brand_classifier.py` | Loads a trusted local Keras model and ordered labels. A low top score produces Unknown so a weak guess cannot drive the domain rule. |
 | `src/domain_verifier.py` | Python's URL parser isolates the hostname. IDNA gives international names a consistent ASCII representation. No network lookup is needed. |
@@ -169,3 +250,28 @@ ambiguous examples, more complete login lists, and an independently labeled
 paired dataset such as [Phish360](https://web.cs.hacettepe.edu.tr/~selman/phish360-dataset/)
 after checking access terms and overlap. Read [VIVA_NOTES.md](VIVA_NOTES.md)
 for the oral explanation and [PROGRESS.txt](PROGRESS.txt) for the experiment log.
+
+## One-click extension
+
+Run `.\start.cmd` to build the bundle and start the API. A fresh checkout
+needs model files and local data as explained above. Avoid loading the
+extension until the build finishes.
+
+Open chrome://extensions, enable Developer mode and choose Load unpacked.
+Select the extension folder containing manifest.json. Pin PhishVision.
+Click its icon on a non-sensitive HTTP(S) page to scan the visible area.
+No background scans. The popup sends the protocol and hostname to loopback.
+On a threat list hit it skips capture. Otherwise it sends a JPEG to loopback.
+A screenshot can show private data. Scan only before entering personal details.
+Matching a listed host cannot establish safety. Unsupported pages may be
+misidentified. The score measures visual recognition only.
+
+GET /health reports the web framework and process availability. The first
+POST /analyze loads the saved model. Send a PNG or JPEG body with its MIME
+type and the X-PhishVision-Host header (hostname only). No URL is fetched.
+The API uses FastAPI when installed or Starlette when FastAPI is absent.
+Run `node --test frontend/scan.test.mjs frontend/performance.test.mjs` for the presentation and address tests.
+Run `node tests/popup.cjs` with the API active, Microsoft Edge installed,
+and local demo files present. It exercises the built React UIs in a temporary
+browser profile with simulated Chrome tab selection and capture. It never
+visits submitted addresses. The first command needs no running API.

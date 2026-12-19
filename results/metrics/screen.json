@@ -1,0 +1,59 @@
+{
+  "source": "Phish-IRIS v1 (2018). Named folders vs other. Visual proxy only.",
+  "train": 586,
+  "validation": 166,
+  "test": 1493,
+  "threshold": 0.823,
+  "validation_results": {
+    "tn": 77,
+    "fp": 4,
+    "fn": 51,
+    "tp": 34,
+    "precision": 0.8947368421052632,
+    "recall": 0.4,
+    "false_positive_rate": 0.04938271604938271,
+    "auc": 0.8804647785039943
+  },
+  "test_results": {
+    "tn": 975,
+    "fp": 17,
+    "fn": 326,
+    "tp": 175,
+    "precision": 0.9114583333333334,
+    "recall": 0.34930139720558884,
+    "false_positive_rate": 0.017137096774193547,
+    "auc": 0.8934268559654883
+  },
+  "excluded_brands": [
+    "amazon",
+    "dhl",
+    "facebook"
+  ],
+  "unseen_flagged": 15,
+  "unseen_total": 96,
+  "seed": 42,
+  "advisory": {
+    "threshold": 0.5180000000000003,
+    "validation": {
+      "tn": 61,
+      "fp": 20,
+      "fn": 8,
+      "tp": 77,
+      "precision": 0.7938144329896907,
+      "recall": 0.9058823529411765,
+      "false_positive_rate": 0.24691358024691357,
+      "auc": 0.8804647785039943
+    },
+    "test": {
+      "tn": 837,
+      "fp": 155,
+      "fn": 109,
+      "tp": 392,
+      "precision": 0.716636197440585,
+      "recall": 0.782435129740519,
+      "false_positive_rate": 0.15625,
+      "auc": 0.8934268559654883
+    },
+    "unseen_flagged": 50
+  }
+}

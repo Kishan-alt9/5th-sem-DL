@@ -69,10 +69,10 @@ def test_real_upload_and_model_reload():
     page.checkbox[0].check()
     host = reviewed_hosts(prediction.brand)[0]
     submit(page, screenshot(image), "https://" + host)
-    assert any("No mismatch detected" in m.value for m in page.success)
+    assert any("No mismatch detected" in m.value for m in page.info)
     assert any("Warm regions" in c.value for c in page.caption)
     page.text_input[0].set_value("https://unrelated.example").run()
-    assert not page.success
+    assert not any("No mismatch detected" in m.value for m in page.info)
     page.button[0].click().run()
     assert not page.exception
     assert any("Possible impersonation" in m.value for m in page.error)
@@ -88,7 +88,7 @@ def test_demo_abstention_and_labeled_example():
     assert page.metric[0].value == "Unknown"
     submit(page, (samples / "paypal.png").read_bytes(), "https://www.paypal.com/")
     assert page.metric[0].value == "PayPal"
-    assert any("No mismatch detected" in m.value for m in page.success)
+    assert any("No mismatch detected" in m.value for m in page.info)
     page.text_input[0].set_value("https://www.paypal.com.unrelated.example/").run()
     page.button[0].click().run()
     assert any("Possible impersonation" in m.value for m in page.error)

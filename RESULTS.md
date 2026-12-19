@@ -77,3 +77,31 @@ image sheet in data/processed/mistakes.png for examples.
 A future paired evaluation should count incorrect warnings on legitimate pages,
 missed impersonation attempts and unverifiable cases separately. Review label
 quality and remove any overlap with training before using a second dataset.
+
+## Screening across brands (v2)
+
+This separate model reuses the frozen MobileNetV2 feature extractor and trains
+a binary head. The [Phish-IRIS source](https://data.mendeley.com/datasets/tk4fkswtj5/1)
+assigns phishing screenshots to named folders and comparison pages to other.
+After excluding duplicate and conflicting groups, we used 586 training,
+166 validation and 1,493 test images. The 79 retained screenshots from the three reserved
+brands in the publisher training split were left out altogether. The four-brand
+classification head was not used to produce the binary scores.
+
+| Image-only threshold | Flagged phishing / 501 | Flagged comparison / 992 | Flagged on excluded brands / 96 |
+| --- | ---: | ---: | ---: |
+| Elevated (0.823) | 175 | 17 | 15 |
+| Review or elevated (0.518) | 392 | 155 | 50 |
+
+The elevated threshold limited validation false alarms to 5%. After the first
+test exposed poor recall, a secondary review cutoff was selected by maximizing
+balanced accuracy on validation. The second row is exploratory on the same
+test set. It includes the first row. A new independent evaluation is needed.
+The excluded brands were Amazon, Facebook and DHL. They had no images in the
+binary training or tuning sets.
+
+This is a historical screenshot experiment. Ordinary pages and login pages
+differ visually even when both are legitimate. This can inflate estimates.
+Neither row measures malware detection, current internet coverage, or the final
+combined warning system. Domain reputation is a separate lookup. Cache matches
+were tested without loading listed websites. See results/metrics/screen.json.

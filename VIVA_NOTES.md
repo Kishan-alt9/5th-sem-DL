@@ -16,7 +16,7 @@ rule answers whether the address agrees.
 
 ## Walk through the implementation
 
-1. Streamlit accepts a screenshot and address. Pillow checks the format, size
+1. The React dashboard accepts a screenshot and address. Pillow checks the format, size
    and readability in memory. The program never opens the address.
 2. Convert to RGB, resize to 224 × 224 pixels and divide each channel by 127.5,
    then subtract 1. This maps black to −1 and white to 1, as MobileNetV2 expects.
@@ -99,3 +99,27 @@ Collect newer screenshots with independent labels, audit ambiguous groups,
 include real third-party login flows and measure false warnings and missed
 attacks on a separate paired dataset. Compare several training seeds and
 inspect errors before changing the model or threshold.
+
+
+## React dashboard and extension
+
+Both React interfaces use the same local Python API. You can paste a link into
+either interface to check its domain without opening it. The Chrome popup
+also checks the visible tab on demand. The dashboard supports screenshot
+uploads, optional Grad-CAM and a comparison of warning thresholds.
+Rejected brand guesses stay hidden, so an unrelated page does not get a
+ranking of unsupported login brands. The local HaGeZi list can warn about
+a reported threat even if there is no login form or familiar logo.
+The original model names four brands. The separate screen model estimates
+visual resemblance to historical phishing screenshots for any brand. Neither
+score measures the probability of malware. Report the two models separately.
+
+## Demonstrate performance
+
+Open Performance and switch from the review preset to strong warnings.
+On the same screenshots this reduces false alarms from 155 to 17 and raises
+missed phishing examples from 109 to 326. The slider replays a saved test,
+so changing it cannot modify live scans. Explain the count in a selected
+outcome cell, then show that 30 of the 52 Microsoft examples had the
+correct first guess. Brand accuracy, page screening and list matches answer
+different questions. The screen test does not establish live safety.

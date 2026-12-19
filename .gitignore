@@ -17,3 +17,7 @@ models/*
 *.part
 *.log
 Microsoft/Windows/PowerShell/ModuleAnalysisCache
+
+frontend/node_modules/
+frontend/dist/
+extension/dist/
