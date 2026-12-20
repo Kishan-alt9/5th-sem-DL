@@ -103,6 +103,19 @@ TensorFlow loads. The former Streamlit UI is optional for older demos.
 Launch it separately with `.\.venv\Scripts\python.exe -m streamlit run app.py`
 on port 8501 if needed. The launcher no longer starts it.
 
+## Three classroom examples
+
+Open [Presentation mode](http://127.0.0.1:8000/#demo) in a fresh tab after starting the server.
+The normal Scanner and Performance views stay separate. The local dashboard build
+includes yahoo.png and uncertain.png when present. Keep the build local and do not
+publish the bundled archive images. The buttons call the same image inference API.
+They do not navigate to the example domains or use saved predictions.
+
+Compare the same Yahoo image with a matching and a mismatched hostname.
+Then show how the confidence cutoff prevents a weak guess. These examples
+illustrate the brand check only. The independent layout check marked all three
+for review in testing. A matching host alone cannot prove a page is safe.
+
 ## Two-minute offline demonstration
 
 Open **Scanner**. Select files from [the local demo folder](data/processed/demo/).
@@ -260,11 +273,11 @@ extension until the build finishes.
 Open chrome://extensions, enable Developer mode and choose Load unpacked.
 Select the extension folder containing manifest.json. Pin PhishVision.
 Click its icon on a non-sensitive HTTP(S) page to scan the visible area.
-No background scans. The popup sends the protocol and hostname to loopback.
+The popup sends the protocol and hostname to loopback for reputation checks.
 On a threat list hit it skips capture. Otherwise it sends a JPEG to loopback.
 A screenshot can show private data. Scan only before entering personal details.
 Matching a listed host cannot establish safety. Unsupported pages may be
-misidentified. The score measures visual recognition only.
+misidentified. The brand confidence measures recognition only.
 
 GET /health reports the web framework and process availability. The first
 POST /analyze loads the saved model. Send a PNG or JPEG body with its MIME
@@ -275,3 +288,26 @@ Run `node tests/popup.cjs` with the API active, Microsoft Edge installed,
 and local demo files present. It exercises the built React UIs in a temporary
 browser profile with simulated Chrome tab selection and capture. It never
 visits submitted addresses. The first command needs no running API.
+
+### Supplemental brand recognition
+
+The reviewed login addresses in `config/brand_domains.json` only support exact
+address checks. Editing that file cannot teach the model a new logo.
+When the primary classifier abstains, the local API can suggest another brand
+using frozen MobileNetV2 features and kernel ridge regression. Hints remain available in the API and never change a verdict. The extra brand evaluation remains in the saved metrics.
+
+After preparing the archive and training the primary classifier, run these
+commands from the same PowerShell session as above. Use the same archive,
+manifest, processed arrays and backbone for both commands. Restart the API
+after rebuilding. The first command also evaluates a separate experimental
+screen under `models/candidate`, leaving the deployed screen unchanged.
+
+```powershell
+& $python -m training.upgrade_screen "$raw\phish-iris.zip"
+& $python -m training.train_references
+npm.cmd --prefix frontend run build
+```
+
+The second command writes local weights to `models/references.npz` and
+aggregate counts to `results/metrics/references.json`. Without weights,
+the app still runs the original checks. The Performance tab shows the original visual evaluation.

@@ -123,3 +123,28 @@ so changing it cannot modify live scans. Explain the count in a selected
 outcome cell, then show that 30 of the 52 Microsoft examples had the
 correct first guess. Brand accuracy, page screening and list matches answer
 different questions. The screen test does not establish live safety.
+
+## How to explain the visual detector
+
+MobileNetV2 turns a 224 by 224 RGB screenshot into 1,280 numbers.
+We freeze the pretrained network and train a small classifier on top.
+Its sigmoid score measures resemblance to examples labeled phishing.
+A warning can be wrong, especially when a genuine login looks similar.
+The local threat list and brand address rules run separately.
+
+At the review cutoff on Phish-IRIS, 392 phishing examples triggered a warning
+and 109 were missed. Of the comparison pages, 155 triggered a warning and 837
+did not. Recall asks how many phishing examples were caught. Precision asks
+how many warnings were correct. F1 balances both. A classifier that never
+warned would get 992 of 1,493 correct but miss every phishing example.
+
+## How the Phish360 experiment works
+
+The image branch freezes MobileNetV2 and trains a new dense classifier on
+1,280 features. The hostname branch learns character patterns using an
+embedding and two one-dimensional convolutions. It never visits a website.
+We average both outputs, then compare against a threshold chosen on
+validation. Separate domains help test whether the system can handle new
+sites. Adding the hostname branch caught 15 more phishing examples but
+also flagged two more legitimate pages than the image model alone.
+The 95.1% figure is recall on a specific dataset, not overall accuracy.

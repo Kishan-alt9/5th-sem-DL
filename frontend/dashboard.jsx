@@ -20,7 +20,7 @@ function Preview({file, data, remove, busy}) {
   return <figure>
     <div className="file">
       <span>{file.name}</span>
-      <button type="button" aria-label="Remove screenshot" disabled={busy} onClick={remove}><X size={17}/></button>
+      {remove && <button type="button" aria-label="Remove screenshot" disabled={busy} onClick={remove}><X size={17}/></button>}
     </div>
     {preview && <img src={active ? "data:image/jpeg;base64," + data.overlay : preview}
       alt={active ? "Grad-CAM for " + names[data.brand] : "Selected screenshot"}/>}
@@ -134,10 +134,76 @@ function Scanner({feed, active}) {
   </main>;
 }
 
+const scenarios = [
+  ["1 · Matching address","yahoo.png","login.yahoo.com"],
+  ["2 · Different address","yahoo.png","login.yahoo.com.unrelated.example"],
+  ["3 · Unclear image","uncertain.png","unrelated.example"]
+];
+
+function Demo() {
+  const [selected,setSelected] = useState(null);
+  const [result,setResult] = useState({});
+  const [sample,setSample] = useState(null);
+  async function run(i) {
+    const [,name,host] = scenarios[i];
+    setSelected(i);
+    setSample(null);
+    setResult({busy:true});
+    try {
+      const encoded = __DEMO_IMAGES__[name];
+      if(!encoded) throw Error("Missing local demo image. Restore the demo files and rebuild.");
+      const bytes = Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
+      const image = new File([bytes],name,{type:"image/png"});
+      setSample(image);
+      const data = await request(parseAddress(host),image,true);
+      setResult({data});
+    } catch(e) { setResult({error:e.message}); }
+  }
+  const {data,busy,error} = result;
+  const matched = data?.decision === "No mismatch detected";
+  const mismatch = data?.decision === "Possible impersonation";
+  const listed = data?.site.feed.matched;
+  const decision = listed ? "Domain on threat list" : matched ? "Login address matches" : data?.decision;
+  return <main className="demo">
+    <div className="heading"><h1>Can you trust the login page?</h1></div>
+    <p>Offline classroom examples. Each button runs the local model on an archived screenshot and a simulated address.</p>
+    <div className="cases">{scenarios.map(([label],i)=>
+      <button key={label} disabled={busy} aria-pressed={selected===i} onClick={()=>run(i)}>{label}</button>)}</div>
+    <div className="workspace">
+      <section className="sample">
+        <h3>Page screenshot</h3>
+        {sample ? <Preview key={selected} file={sample} data={data} busy={busy}/> :
+          <p>Select the first example to begin.</p>}
+      </section>
+      <section className="report" aria-live="polite">
+        {busy && <p>Running the image models locally…</p>}
+        {error && <p>{error}</p>}
+        {!busy && !error && !data && <p>Compare the first two examples. The screenshot stays identical. Only the address changes.</p>}
+        {data && <div data-state={listed || mismatch ? "alert" : matched ? "clear" : "warning"}>
+          <div className="host">{data.hostname}</div>
+          <h2>{decision}</h2>
+          <p>{listed ? data.site.reason : matched ? "The model recognises the brand and the hostname matches its reviewed login address. This alone cannot prove safety." :
+            mismatch ? "The same brand appears on an unrelated hostname. This is a possible impersonation. Avoid entering credentials." :
+            data.brand ? data.reason : data.confidence != null ? "The strongest brand prediction falls below the acceptance cutoff. Verify the address independently." : "The brand model could not run."}</p>
+          <dl>
+            <div><dt>Recognised brand</dt><dd>{names[data.brand] || "Unverified"}</dd></div>
+            {data.confidence != null && <div><dt>Top brand score / cutoff</dt><dd>{(100*data.confidence).toFixed(1)}% / {(100*data.threshold).toFixed(0)}%</dd></div>}
+            <div><dt>Layout check</dt><dd>{data.site.visual.state}</dd></div>
+            <div><dt>Threat list</dt><dd>{data.site.feed.state==="unavailable" ? "Unavailable" : (listed?"Listed":"No match")+" ("+data.site.feed.state+")"}</dd></div>
+          </dl>
+          <p className="fine">The headline compares brand and address. The layout model and threat list are separate checks. Brand confidence measures recognition, not safety.</p>
+        </div>}
+      </section>
+    </div>
+  </main>;
+}
+
 function App() {
-  const [metrics, setMetrics] = useState(location.hash === "#performance");
+  const [hash,setHash] = useState(location.hash);
+  const metrics = hash==="#performance";
+  const demo = hash==="#demo";
   useEffect(() => {
-    const sync = () => setMetrics(location.hash === "#performance");
+    const sync = () => setHash(location.hash);
     window.addEventListener("hashchange", sync);
     return () => window.removeEventListener("hashchange", sync);
   }, []);
@@ -152,10 +218,11 @@ function App() {
   return <>
     <header><nav>
       <Logo/>
-      <button aria-pressed={!metrics} onClick={() => {location.hash = "scanner";}}><ScanLine size={16}/>Scanner</button>
+      <button aria-pressed={!metrics && !demo} onClick={() => {location.hash = "scanner";}}><ScanLine size={16}/>Scanner</button>
       <button aria-pressed={metrics} onClick={() => {location.hash = "performance";}}><ChartNoAxesColumn size={17}/>Performance</button>
     </nav></header>
-    <div hidden={metrics}><Scanner feed={feed} active={!metrics}/></div>
+    <div hidden={metrics || demo}><Scanner feed={feed} active={!metrics && !demo}/></div>
+    {demo && <Demo/>}
     {metrics && <Metrics/>}
   </>;
 }

@@ -18,6 +18,7 @@ from src.preprocessing import MAX_BYTES, decode_screenshot
 from src.threat_analyzer import assess
 from src.safety import inspect_site
 from src.reputation import lookup
+from src.references import suggest
 
 try:
     from fastapi import FastAPI
@@ -50,6 +51,14 @@ def infer(raw, url, explain=False):
     except Exception:
         return reply({"hostname":parse_hostname(url), "brand":None,
                       "decision":"Brand model unavailable", "site":inspect_site(url,image)})
+    hint = None
+    if result.brand is None:
+        try:
+            with lock:
+                hint = suggest(image, model)
+        except Exception:
+            # A missing or incompatible optional reference bank cannot cancel a scan.
+            pass
     report = assess(url, result.brand)
     overlay = None
     if explain and result.brand:
@@ -71,7 +80,7 @@ def infer(raw, url, explain=False):
         if hosts:
             checks[label] = {"match": report.hostname in hosts, "hosts": hosts}
     return reply({**asdict(report), **asdict(result), "threshold": model[2],
-                  "overlay": overlay, "host_checks": checks, "site":inspect_site(url,image,report)})
+                  "visual_hint": hint, "overlay": overlay, "host_checks": checks, "site":inspect_site(url,image,report)})
 
 
 async def health(request: Request):

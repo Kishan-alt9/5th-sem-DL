@@ -40,6 +40,16 @@ async function run(browser) {
   await page.goto(root);
   await page.locator(".feed").filter({hasText:/entries|unavailable/}).waitFor();
   await save("initial");
+  await page.goto(root+"/#demo");
+  for (const [i,expected] of ["Login address matches","Possible impersonation","Unable to verify"].entries()) {
+    await page.locator(".cases button").nth(i).click();
+    await page.locator(".demo h2").waitFor();
+    assert.equal(await page.locator(".demo h2").innerText(),expected);
+    console.log(expected, await page.locator(".demo dl").innerText());
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  }
+  await page.goto(root+"/#scanner");
+  await page.locator("#address").waitFor();
   await page.evaluate(content => {
     const clipboardData = new DataTransfer();
     const bytes = Uint8Array.from(atob(content), c => c.charCodeAt(0));

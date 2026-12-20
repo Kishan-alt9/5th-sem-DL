@@ -13,7 +13,7 @@ include real sign-in pages as well as ordinary homepages.
 | [Phishing and Legitimate Websites Dataset v2](https://zenodo.org/records/23477065) | Potential larger benchmark. Its 2026 listing describes 60,000 URL records, screenshots and URL features. | Verify the count of usable screenshot pairs, actual capture dates and license. The URL count alone cannot establish screenshot coverage. Check whether legitimate examples include logins. |
 | [Phishpedia](https://github.com/lindsey98/Phishpedia) · [independent evaluation](https://www.mdpi.com/2076-3417/16/2/640) | Alternative external benchmark for visual brand recognition and phishing classification. | Check availability, class mapping and duplication with other corpora. Avoid relying on homepages alone as negative examples. |
 
-This shortlist is based on published descriptions. No new corpus has been downloaded, validated or included in the reported results.
+This shortlist is based on published descriptions. Phish360 has since been downloaded. The dashboard still shows Phish-IRIS results.
 
 ## First evaluation before retraining
 
@@ -28,3 +28,58 @@ For a current design check, add a small consented set of logged-out, redacted
 screenshots of genuine pages across desktop and mobile layouts. Reserve it
 for testing and explicitly label it as a benign-only check. It cannot measure
 phishing recall.
+
+
+## Next comparison
+
+Check access and reuse terms for Phish360-Zeroday, described in the
+[CrossPhire paper](https://doi.org/10.3390/app16020751) as 1,080 samples
+from February 2025. If available, reserve this newer set for final testing.
+Check its label mix before reporting false alarms. Separately test genuine
+login pages, including current mobile and desktop layouts. Compare both
+models on identical held-out pages and record misses and false alarms per
+100 in each group. Do not tune on that final comparison.
+
+## Offline Phish360 evaluation
+
+The [academic access form](https://docs.google.com/forms/d/e/1FAIpQLSciuCcXbXalfOB5X4DAEm6GUAMKVriImayq0Xjg5tLBbzZB4w/viewform)
+describes 7,977 development and 2,771 test examples. Cite the CrossPhire paper
+when publishing. Check the actual capture dates because the project page
+and paper give different end years. Keep extracted data outside Git.
+
+Run the following from the repo root. Enter the dataset password at the
+prompt. No URLs or HTML are extracted. Some label files contain brand names.
+Only accept phishing folder names starting with P when the label agrees
+with the suffix or says phish. Require legitimate in L folders.
+
+```powershell
+.\.venv\Scripts\python.exe -B -m training.prepare_phish360 data\raw\phish360.zip
+.\.venv\Scripts\python.exe -B -m training.phish360 data\processed\phish360
+```
+
+Use only rows marked 0 in the similar_earlier column of audit.csv.
+Rows marked excluded have missing or conflicting labels or unusable images.
+Rows marked 1 have a perceptual hash within four bits of a previous image,
+including Phish-IRIS. This is a conservative screen. Similar layouts can
+be different websites. Check domain overlap separately before reporting
+generalization to unseen sites. Do not tune on the official test set.
+
+## Phish360 model comparison
+
+After preparing the audited arrays, run the following in the project root.
+The hostname command asks for the publisher ZIP password. Keep the local
+token cache private because the hostname encoding is reversible.
+
+```powershell
+.\.venv\Scripts\python.exe -B -m training.hosts360
+.\.venv\Scripts\python.exe -B -m training.features360
+.\.venv\Scripts\python.exe -B -m training.compare360
+npm.cmd --prefix frontend run build
+```
+
+The visual checkpoint is a classifier head requiring the frozen backbone
+from the original screen.keras. The hostname checkpoint takes 253 ASCII
+byte values with zero padding on the left. The hybrid averages both scores.
+These experimental checkpoints live in models/phish360. The local scanner
+still uses the existing visual detector. Only aggregate comparison results
+are included in the dashboard.

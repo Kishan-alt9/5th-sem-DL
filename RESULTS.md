@@ -105,3 +105,52 @@ differ visually even when both are legitimate. This can inflate estimates.
 Neither row measures malware detection, current internet coverage, or the final
 combined warning system. Domain reputation is a separate lookup. Cache matches
 were tested without loading listed websites. See results/metrics/screen.json.
+
+## Supplemental brand experiment
+
+We fit a kernel ridge classifier on 648 normalized MobileNetV2 embeddings
+with 13 brand labels and an other category. We chose a minimum score of
+0.35 on 183 validation images (30 correct out of 32 suggestions). Only
+new labels after a primary abstention can appear. The score is not a
+probability. All three brands held out of binary screening were eligible
+for this separate training task.
+
+On 1,493 historical test images the fallback suggested a name 146 times.
+127 matched the label (87.0% of suggestions). It identified 127 of 288
+extra-brand examples (44.1%). Six comparison pages received hints. Amazon
+had no accepted matches in nine images. See results/metrics/references.json.
+The original four-brand classifier can still make a wrong prediction before
+the fallback runs. No additional address-verification coverage is claimed.
+
+A separate RBF SVM screen used the original binary splits. Validation AUC
+selected gamma 2 and C 20. Validation false-alarm budgets of 20% and 5%
+gave cutoffs 0.495 and 0.590. The test AUC was 0.916. At review it flagged
+397/501 and 122/992 comparison pages, including 43/96 detections on reserved
+brands. At the stronger setting these counts were 277, 27 and 22 respectively.
+We retained the existing screen because review detections on reserved brands
+fell from 50 to 43. This comparison reuses the test set and needs replication.
+
+## Phish360 comparison on 2,602 held-out pages
+
+We removed 581 development images from 138 registrable domains that also
+occurred in the test split. We used the offline public suffix snapshot,
+grouped related hosts and split the remaining examples into 5,592 training
+and 1,398 validation pages. All four experiments share the test set of
+1,214 phishing and 1,388 legitimate pages. The historical Phish-IRIS data
+lacks paired hosts, so cross-corpus domain separation cannot be confirmed.
+
+| Model | Caught | False alarms | Recall | False alarm rate |
+| --- | ---: | ---: | ---: | ---: |
+| Original live visual cutoff | 962 | 395 | 79.2% | 28.5% |
+| Original adjusted | 772 | 192 | 63.6% | 13.8% |
+| New visual | 1139 | 168 | 93.8% | 12.1% |
+| Hostname | 599 | 171 | 49.3% | 12.3% |
+| Equal average | 1154 | 170 | 95.1% | 12.2% |
+
+Except for the first row, thresholds allow up to 10% false alarms on
+validation. The stricter 5% validation setting yielded 1,096 detections
+and 92 false alarms for the hybrid on test. Both settings exceeded their
+validation budgets on test. The hybrid is an experimental candidate.
+The dataset class balance differs from ordinary browsing. This comparison
+excludes the live domain list and brand rules. See comparison360.json
+for exact metrics. Source: Almakhamreh and Bozkir (2026), [CrossPhire](https://doi.org/10.3390/app16020751).
