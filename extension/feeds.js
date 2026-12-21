@@ -12,9 +12,9 @@ async function update() {
     try {
       const response = await fetch(feed.url, {credentials:"omit", redirect:"error",
         cache:"no-store",referrerPolicy:"no-referrer", signal:AbortSignal.timeout(25000)});
-      if (!response.ok || +response.headers.get("Content-Length") > 16000000) throw Error();
+      if (!response.ok || +response.headers.get("Content-Length") > 32000000) throw Error();
       const body = await response.text();
-      if (body.length > 16000000) throw Error();
+      if (body.length > 32000000) throw Error();
       const hosts = parseHosts(body,feed,suffixes);
       if (previous.count && hosts.length < previous.count/4) throw Error();
       const removeRuleIds = old.filter(r=>belongs(r.id,feed)).map(r=>r.id);

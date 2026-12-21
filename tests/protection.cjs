@@ -23,8 +23,9 @@ async function main() {
   const workerFile=path.join(ext,"dist/worker.js");
   fs.writeFileSync(workerFile,String.raw`
 globalThis.fetch=async url=>{
+  if(globalThis.rejectFeed) return new Response("<html>bad feed</html>");
   const prefix=url.includes("urlhaus")?"0.0.0.0 mal":"bad";
-  return new Response(Array.from({length:20},(_,i)=>prefix+i+".example.org").join("\n"));
+  return new Response(Array.from({length:2501},(_,i)=>prefix+i+".example.org").join("\n"));
 };
 ` +fs.readFileSync(workerFile,"utf8"));
   const extensionFlags=["--no-proxy-server","--host-resolver-rules=MAP *.example.org 127.0.0.1, MAP * ~NOTFOUND, EXCLUDE localhost",
@@ -48,12 +49,12 @@ globalThis.fetch=async url=>{
   const base=new URL(worker.url()).host;
   const page=await ctx.newPage();
   for(let i=0;i<60;i++){
-    if(await worker.evaluate(async()=> (await chrome.declarativeNetRequest.getDynamicRules()).length===4)) break;
+    if(await worker.evaluate(async()=> (await chrome.declarativeNetRequest.getDynamicRules()).length===8)) break;
     await page.waitForTimeout(100);
   }
   const state=await worker.evaluate(async()=>chrome.storage.local.get(null));
-  assert.equal(state["feed-phishing"]?.count,20,JSON.stringify(state));
-  assert.equal(state["feed-malware"]?.count,20);
+  assert.equal(state["feed-phishing"]?.count,2501,JSON.stringify(state));
+  assert.equal(state["feed-malware"]?.count,2501);
   async function block(dest,reason) {
     await page.goto(dest).catch(()=>{});
     await page.locator("#host").waitFor();
@@ -95,6 +96,11 @@ globalThis.fetch=async url=>{
   assert.match(details,/1 script blocked/);
   assert.match(details,/mal0.example.org/);
   assert.doesNotMatch(details,/test.js/);
+  await worker.evaluate(()=>{globalThis.rejectFeed=true;});
+  await popup.getByText("Update lists",{exact:true}).click();
+  await popup.getByText(/Update failed/).first().waitFor();
+  assert.equal(await worker.evaluate(async()=> (await chrome.declarativeNetRequest.getDynamicRules()).length),8);
+  console.log("Invalid refresh retained both cached feeds");
   await popup.close();
   await block(dest,/steal/);
   console.log("Popup stats, script host and trust removal passed");

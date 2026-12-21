@@ -25,6 +25,47 @@ inert examples with a fixed hostname. The example adds a disabled password field
 and changes its destination. The heading can be changed independently. The same feature extractor and API evaluate every
 step. No example site is opened and no form is submitted.
 
+## Phase 1 protection (Chrome 121+)
+
+Open **Protection** in the popup for script counts, reasons, list download
+times, manual refresh and trusted hosts. Two independent checks run.
+
+1. Chrome checks page and script requests against locally installed domain
+   rules. The extension downloads the active domain list from
+   [Phishing.Database](https://github.com/Phishing-Database/Phishing.Database)
+   and [malware-filter's URLhaus hosts](https://github.com/curbengh/urlhaus-filter)
+   on installation and every 12 hours. It checks for overdue updates at startup.
+   Each feed replaces its own rules atomically. Failed updates leave prior rules
+   in place. A first download must succeed before that feed can block anything.
+   Entries cover matching hosts and their subdomains, including all paths.
+   A report can be wrong or outdated. This does not analyze file contents.
+2. On pages that load, an observed password field plus strong model evidence,
+   a misleading nested address or a risky form destination can trigger a
+   separate warning. Scripts may have already executed. This check uses the
+   top document and can miss embedded forms and very fast changes.
+
+On a warning, **Leave this page** opens a blank page. Under **I think this is
+a mistake**, **Continue once** allows one top-level visit on that tab. An
+unused exception expires after about a minute. **Trust this host** saves an
+exact hostname exception across restarts, up to 100 hosts. Exceptions apply to
+both HTTP and HTTPS, including other paths and ports, and leave script filtering
+enabled. Use **Protection > Trusted hosts > Remove** to revoke a saved exception.
+Reload the site to check again. Avoid trusting unfamiliar sites.
+
+The extension needs access across HTTP and HTTPS pages to redirect listed
+destinations. Navigation events retire one-visit exceptions. Browser rule
+feedback counts blocked script requests for the current page. The unpacked
+extension keeps up to 20 recent blocked script hostnames per tab in session
+storage and clears them on navigation or close. Counts may be unavailable when
+browser feedback is limited. No browsing reports go to feed providers. The
+original destination passes through the local warning fragment, cleared as
+the warning opens, or through temporary tab session storage for sign-in warnings.
+A continuation reopens the URL and cannot restore form submissions.
+
+For an offline exercise after the build, run `node tests/protection.cjs`.
+An isolated Edge profile uses synthetic feeds and maps test domains to a local
+server. No known malicious website is required.
+
 ## How an automatic scan works
 
 | Input | What runs |
@@ -61,13 +102,12 @@ After rebuilding, reload the extension and refresh existing tabs.
 
 ## What stays local
 
-With bundled weights, automatic and pasted-link checks make no network requests.
+With bundled weights, model inference is local. List updates run separately.
 For screenshot checks or a server-only build, the extension sends the scheme,
 hostname and available page features to loopback. These consist of ten counts,
 a 128-byte heading vector and booleans. Hashed words may be guessable. The
 scanner never fetches a submitted address, sends raw headings, form values,
-cookies, URL paths or queries to the API, or saves scan inputs. It does not
-use a domain reputation feed. Screenshots are optional and require clicking
+cookies, URL paths or queries to the API. Screenshots are optional and require clicking
 **Analyze visible screenshot** or uploading a file. Hide private details first.
 
 The [dashboard](http://127.0.0.1:8000/) handles pasted links and redacted

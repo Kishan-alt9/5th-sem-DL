@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {feeds, parseHosts, feedRules, matches, allowRule, loginWarning} from "../extension/reputation.mjs";
-const hosts = Array.from({length:1201},(_,i)=> "bad"+i+".example.org");
+import {batch, maxHosts, feeds, parseHosts, feedRules, matches, allowRule, loginWarning} from "../extension/reputation.mjs";
+const hosts = Array.from({length:batch+1},(_,i)=> "bad"+i+".example.org");
 for (const feed of feeds) test(feed.key+" parses, batches and limits scope",()=>{
   const format = h=>(feed.key==="malware"?"0.0.0.0 ":"")+h;
   const raw = ["# comment",...hosts.map(format),format("co.uk"),format("*.org"),format("127.0.0.1"),format("user@site.org")].join("\n");
@@ -31,4 +31,8 @@ test("model blocks require a login indicator",()=>{
   assert.match(loginWarning(site),/model/);
   site.behavior.insecurePassword=true;
   assert.match(loginWarning(site),/encryption/);
+});
+
+test("two full feeds and trust rules stay below the browser regex limit",()=>{
+  assert.ok(feeds.length*Math.ceil(maxHosts/batch)+100 < 1000);
 });

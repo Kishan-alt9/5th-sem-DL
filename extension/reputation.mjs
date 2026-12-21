@@ -5,8 +5,10 @@ export const feeds = [
   {key:"malware", name:"URLhaus via malware-filter", base:20000,
     url:"https://malware-filter.pages.dev/urlhaus-filter-hosts.txt"}
 ];
-export const batch = 1000;
-export const maxHosts = 400000;
+// Keep each feed under 400 redirect rules even at the input limit.
+// Leave space for the second feed and up to 100 exact-host exceptions.
+export const batch = 2500;
+export const maxHosts = 950000;
 export function parseHosts(text, feed, suffixes) {
   const result = new Set();
   let lines = 0;

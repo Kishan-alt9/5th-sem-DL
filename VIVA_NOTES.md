@@ -14,6 +14,12 @@ cutoffs for review and high risk. A form switching to an unencrypted destination
 can also trigger a warning directly. The model can analyze a page without
 knowing which brand it represents.
 
+Before loading a page, Chrome also checks local lists of reported phishing
+and malware domains. This can stop a known threat before its page loads.
+The model evaluates pages that get through, including unfamiliar sites.
+A model warning can appear only after the page starts loading. The test
+results in Performance measure the model separately from these lists.
+
 ## Show this in class
 
 1. Open [the offline demo](http://127.0.0.1:8000/#demo). Choose **Read an article**.
