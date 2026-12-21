@@ -1,4 +1,4 @@
-import {localScan} from "./inference.mjs";
+import {localScan,infrastructure} from "./inference.mjs";
 import {request} from "../frontend/scan.js";
 
 // The build loads local learned weights. Only the optional JPEG needs Python.
@@ -21,4 +21,8 @@ export function preview(origin) {
   if(cache.size>=128) cache.delete(cache.keys().next().value);
   cache.set(origin,result);
   return result;
+}
+
+export function hosting(host) {
+  return models && infrastructure(host,models.suffixes,__HOST_MODEL__);
 }

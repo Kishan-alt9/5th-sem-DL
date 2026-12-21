@@ -1,5 +1,5 @@
 import {activity} from "./activity.js";
-import {inspect} from "./scan.js";
+import {inspect,hosting} from "./scan.js";
 import {request} from "../frontend/scan.js";
 
 const tab = async () => (await chrome.tabs.query({active: true, currentWindow: true}))[0];
@@ -55,5 +55,5 @@ export async function scanTab(update, includeImage = false) {
   const privacy = page ? await chrome.tabs.sendMessage(first.id, {type:"pv-privacy"}, {frameId:0}).catch(() => null) : null;
   const blocks = await activity(first.id,privacy?.since);
   await unchanged();
-  return {...result, incomplete, privacy, blocks};
+  return {...result, incomplete, privacy, blocks, hosting:hosting(result.hostname)};
 }

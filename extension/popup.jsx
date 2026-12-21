@@ -93,6 +93,16 @@ function Protection({data}) {
   </details>;
 }
 
+function Hosting({info}) {
+  if(!info) return null;
+  return <details className="protection">
+    <summary>Domain patterns <span>{info.review?"Double-check":"No alert"}</span><ChevronDown size={15}/></summary>
+    <p>{info.review ? "This type of address appeared often on phishing pages. Verify the store independently." :
+      "The domain model found no strong warning. A familiar address can still host a scam."}</p>
+    <p>{info.shared && "The address uses a shared hosting suffix. "}Subdomain levels: {info.depth}. This experimental network uses address structure only. Registration age and hosting history are unknown.</p>
+  </details>;
+}
+
 function Popup() {
   const [link, setLink] = useState(false);
   const [scan, setScan] = useState({busy: "Checking domain…"});
@@ -134,6 +144,7 @@ function Popup() {
       {scan.data && <>
         {!link && chrome.declarativeNetRequest && <Protection data={scan.data}/>}
         {!link && <Privacy report={scan.data.privacy}/>}
+        <Hosting info={scan.data.hosting}/>
         <Evidence data={scan.data} compact/>
       </>}
     </Result>}

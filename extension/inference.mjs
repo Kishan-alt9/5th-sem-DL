@@ -76,7 +76,7 @@ export function pageSignals(page, address, models) {
 }
 
 // Use the bundled public suffix snapshot, including private and wildcard rules.
-let suffixes;
+let suffixes, privateSuffixes;
 function rootOf(parts) {
   let size = 0;
   for (let n = 1; n <= parts.length; n++) {
@@ -91,6 +91,7 @@ function rootOf(parts) {
 function domains(host, snapshot) {
   if (host.includes(":") || /^[0-9.]+$/.test(host)) return {domain:host, nested:null};
   if (!suffixes) {
+    privateSuffixes=new Set((snapshot.split('BEGIN PRIVATE DOMAINS')[1] || '').split(/\r?\n/));
     const rules = snapshot.split(/\r?\n/).filter(s => s && !s.startsWith("//"));
     suffixes = new Set(rules.map(s => /[^\x00-\x7f]/.test(s) ?
       new URL("https://" + s).hostname : s));
@@ -131,4 +132,28 @@ export function localScan(url, page, models) {
     http:url.protocol === "http:"};
   [site.level, site.title, site.reason] = verdict(site);
   return {hostname:host, site};
+}
+
+// Observable hosting structure, without a third-party lookup or registration claims.
+export function infrastructureInputs(host,snapshot) {
+  const {domain,nested}=domains(host,snapshot);
+  const parts=domain.split(".");
+  const base=parts[0];
+  const suffix=parts.slice(1).join(".");
+  const prefix=host===domain ? [] : host.slice(0,-domain.length-1).split(".");
+  const ip=host.includes(":") || /^[0-9.]+$/.test(host);
+  return [
+    +ip, +!!privateSuffixes?.has(suffix), +!!nested, +host.includes("xn--"),
+    Math.min(prefix.length,6)/6, +(prefix[0]==="www"),
+    Math.min(4,parts.length-1)/4, Math.min(12,parts.at(-1).length)/12,
+    base.length/63, (base.match(/[0-9]/g)||[]).length/Math.max(base.length,1),
+    +(base.includes("-")), Math.max(0,...prefix.map(s=>s.length))/63
+  ];
+}
+
+export function infrastructure(host,snapshot,model) {
+  if (!model || host==="localhost" || !host.includes(".") || /^[0-9.]+$/.test(host)) return null;
+  const x=infrastructureInputs(host,snapshot);
+  const score=dense(model,x.slice(1));
+  return {review:score>=model.cutoff, score, shared:!!x[1],depth:Math.round(x[4]*6)};
 }
