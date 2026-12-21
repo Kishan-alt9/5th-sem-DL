@@ -36,6 +36,75 @@ heading text and phishing examples without password fields. Use development
 data for all tuning. Since these test slices informed the plan, reserve a new
 independent set for the final comparison.
 
+## Phase 3.1 training data
+
+Source: Dalton et al., [PhreshPhish](https://huggingface.co/datasets/pekhope/phreshphish/tree/46b01e92e79aa08ff3f3c3577ae633cf42251d2b),
+[paper](https://arxiv.org/search/?query=PhreshPhish&searchtype=title), 2025.
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), for anti-phishing research.
+We used only part 000 of each split. We transformed URLs and inert HTML into
+model inputs and retained the source labels. No captured site was accessed.
+The Git repository includes aggregate results and code only.
+
+With Python 3.11, requirements.txt and the matching local Phish360 caches, run
+
+```text
+python -m training.phresh train --download
+python -m training.phresh test --download
+python -m training.phase31
+python -m training.phase31_probe
+```
+
+Only the first two commands request archive files, about 721 MB in total.
+Omit --download to use local copies. The importer checks pinned SHA-256
+digests before parsing. Raw files, encoded hostnames and hashed words stay
+under ignored data directories. Treat them as private research data.
+
+The importer rejects bad hostnames, HTML over 2 MB and empty page inputs.
+It excludes new rows sharing a domain group or identical DOM counts and
+heading vector with the existing Phish360 cache. The external test has
+priority over new training data. Within each shard it rejects conflicting
+HTML labels, duplicate HTML and repeated feature vectors on the same domain.
+These checks cannot eliminate every near-duplicate across sites.
+
+| Training examples | Original | Expanded |
+| --- | ---: | ---: |
+| All rows | 5,592 | 7,776 |
+| Genuine with password input | 363 | 602 |
+| Genuine with password input and no usable headings | 37 | 84 |
+| Phishing without a password input | 742 | 1,069 |
+
+See results/metrics/phase31.json for exact exclusions. The 29 language tags
+are source metadata. The heading extractor still reads Latin letters only.
+The source has no verified banking, payment or fake-shop category here.
+
+Prepared arrays in data/processed/phresh include combined_train.npz,
+development.npz and external_test.npz. Each contains y (1 for phishing),
+tokens, dom, text and groups. The original training rows come first.
+Filter for available inputs per branch. Existing training commands still
+use their original data. Keep the 2,202 external examples (267 phishing)
+out of training and threshold selection. This is one filtered shard, not
+a representative estimate of live traffic.
+
+### Development experiment
+
+Only the DOM network was fitted. The comparison used seeds 42, 43 and 44
+with the same architecture and early stopping. Each development page was
+scored using a cutoff calibrated on the other four domain-separated folds
+with a 5% false alarm budget. The measured rate can exceed this target.
+The weighted run gave extra weight to genuine pages with password inputs
+and phishing pages without them, preserving each class total.
+
+| Three-run means | Phishing caught | False alarms | False alarms with password | Misses without password |
+| --- | ---: | ---: | ---: | ---: |
+| Original | 74.7% | 4.9% | 30.0% | 41.9% |
+| Expanded | 77.7% | 5.2% | 31.0% | 36.7% |
+| Expanded and weighted | 75.4% | 5.1% | 19.5% | 31.4% |
+
+Each run used 445 phishing and 947 genuine development pages, including
+101 genuine pages with password inputs and 187 phishing pages without them.
+See results/metrics/phase31_probe.json for counts. No candidate was exported.
+The combined browser model still needs separate evaluation.
+
 ## Shortlist
 
 | Source | Best use | What to check before adoption |

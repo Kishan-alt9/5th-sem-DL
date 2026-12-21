@@ -1,0 +1,77 @@
+{
+  "original": [
+    {
+      "seed": 42,
+      "misses": 109,
+      "false_alarms": 48,
+      "login_fp": 32,
+      "no_password_fn": 74
+    },
+    {
+      "seed": 43,
+      "misses": 106,
+      "false_alarms": 48,
+      "login_fp": 32,
+      "no_password_fn": 78
+    },
+    {
+      "seed": 44,
+      "misses": 123,
+      "false_alarms": 44,
+      "login_fp": 27,
+      "no_password_fn": 83
+    }
+  ],
+  "expanded": [
+    {
+      "seed": 42,
+      "misses": 98,
+      "false_alarms": 49,
+      "login_fp": 31,
+      "no_password_fn": 66
+    },
+    {
+      "seed": 43,
+      "misses": 99,
+      "false_alarms": 47,
+      "login_fp": 30,
+      "no_password_fn": 72
+    },
+    {
+      "seed": 44,
+      "misses": 101,
+      "false_alarms": 52,
+      "login_fp": 33,
+      "no_password_fn": 68
+    }
+  ],
+  "weighted": [
+    {
+      "seed": 42,
+      "misses": 102,
+      "false_alarms": 48,
+      "login_fp": 21,
+      "no_password_fn": 59
+    },
+    {
+      "seed": 43,
+      "misses": 106,
+      "false_alarms": 48,
+      "login_fp": 21,
+      "no_password_fn": 58
+    },
+    {
+      "seed": 44,
+      "misses": 120,
+      "false_alarms": 48,
+      "login_fp": 17,
+      "no_password_fn": 59
+    }
+  ],
+  "development": {
+    "legitimate": 947,
+    "phishing": 445,
+    "legitimate_password": 101,
+    "phishing_no_password": 187
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "original_train": {
+    "rows": 5592,
+    "domains": 5116,
+    "legitimate": 3807,
+    "phishing": 1785,
+    "legitimate_password": 363,
+    "legitimate_password_no_heading": 37,
+    "legitimate_no_heading": 307,
+    "phishing_no_password": 742
+  },
+  "development": 1398,
+  "original_test": 2602,
+  "test": {
+    "raw": 2830,
+    "rejected": {
+      "oversize": 54,
+      "bad_host": 1
+    },
+    "removed": {
+      "domain_overlap": 510,
+      "page_overlap": 23,
+      "duplicate": 40
+    },
+    "kept": {
+      "rows": 2202,
+      "domains": 1876,
+      "legitimate": 1935,
+      "phishing": 267,
+      "legitimate_password": 315,
+      "legitimate_password_no_heading": 89,
+      "legitimate_no_heading": 228,
+      "phishing_no_password": 194
+    }
+  },
+  "train": {
+    "raw": 3916,
+    "rejected": {
+      "oversize": 54,
+      "no_features": 5,
+      "bad_host": 1
+    },
+    "removed": {
+      "domain_overlap": 1499,
+      "page_overlap": 115,
+      "duplicate": 57,
+      "conflicting_html": 1
+    },
+    "kept": {
+      "rows": 2184,
+      "domains": 2050,
+      "legitimate": 1782,
+      "phishing": 402,
+      "legitimate_password": 239,
+      "legitimate_password_no_heading": 47,
+      "legitimate_no_heading": 180,
+      "phishing_no_password": 327
+    },
+    "languages": {
+      "en": 1806,
+      "ja": 139,
+      "fr": 38,
+      "it": 37,
+      "nl": 28,
+      "de": 21,
+      "pt": 19,
+      "sv": 17,
+      "es": 13,
+      "zh": 11,
+      "vi": 10,
+      "tr": 10,
+      "pl": 6,
+      "ru": 4,
+      "ar": 3,
+      "no": 3,
+      "da": 3,
+      "la": 3,
+      "he": 2,
+      "id": 2,
+      "ms": 1,
+      "bg": 1,
+      "af": 1,
+      "lt": 1,
+      "el": 1,
+      "sh": 1,
+      "cs": 1,
+      "ro": 1,
+      "tl": 1
+    }
+  },
+  "combined_train": {
+    "rows": 7776,
+    "domains": 7166,
+    "legitimate": 5589,
+    "phishing": 2187,
+    "legitimate_password": 602,
+    "legitimate_password_no_heading": 84,
+    "legitimate_no_heading": 487,
+    "phishing_no_password": 1069
+  }
+}
