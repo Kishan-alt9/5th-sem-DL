@@ -5,7 +5,7 @@ import {Logo} from "./shared";
 import {request, parseAddress, names, value} from "./scan";
 import {Coverage, Report} from "./report";
 import {Metrics} from "./metrics";
-import {PageDemo} from "./page-demo";
+import {PageDemo, CheckoutDemo} from "./page-demo";
 import "./dashboard.css";
 
 function Preview({file, data, remove, busy}) {
@@ -166,6 +166,7 @@ function Demo() {
   const decision = matched ? "Login address matches" : data?.decision;
   return <main className="demo">
     <PageDemo/>
+    <CheckoutDemo/>
     <div className="heading"><h2>Optional visual check</h2></div>
     <p>Offline classroom examples. Each button runs the local model on an archived screenshot and a simulated address.</p>
     <div className="cases">{scenarios.map(([label],i)=>

@@ -80,22 +80,28 @@ async function run(browser) {
   await page.locator(".scopeHint").waitFor();
   await save("initial");
   await page.goto(root+"/#demo");
+  const shop=page.locator(".shopDemo");
+  for(const [i,pattern] of [/No matching/,/Check this shop/,/changed where it sends/,/card fields/].entries()){
+    await shop.locator("button").nth(i).click();
+    assert.match(await shop.locator(".report").innerText(),pattern);
+  }
+  await save("shop",shop);
   const levels = [];
   for (const label of ["Read an article", "Add a sign-in form", "Change its destination"]) {
     await page.getByRole("button", {name:label}).click();
-    await page.locator(".pageExample button:enabled").first().waitFor();
-    assert.match(await page.locator(".pageExample").innerText(), /Final neural score/);
-    levels.push(await page.locator(".pageExample .message h2").innerText());
+    await page.locator(".pageExample:not(.shopDemo) button:enabled").first().waitFor();
+    assert.match(await page.locator(".pageExample:not(.shopDemo)").innerText(), /Final neural score/);
+    levels.push(await page.locator(".pageExample:not(.shopDemo) .message h2").innerText());
     console.log(label, levels.at(-1));
     await save("example-" + label.split(" ")[0]);
   }
-  assert.match(await page.locator(".pageExample").innerText(), /High risk/);
-  assert.match(await page.locator(".pageExample").innerText(), /Destination changed/);
+  assert.match(await page.locator(".pageExample:not(.shopDemo)").innerText(), /High risk/);
+  assert.match(await page.locator(".pageExample:not(.shopDemo)").innerText(), /Destination changed/);
   assert.deepEqual(levels, ["Low risk signals", "Suspicious patterns", "High risk"]);
-  const headingScore = page.locator(".pageExample .signals dd").nth(2);
+  const headingScore = page.locator(".pageExample:not(.shopDemo) .signals dd").nth(2);
   const originalText = await headingScore.innerText();
   await page.getByLabel("Use a sign-in heading").check();
-  await page.locator(".pageExample button:enabled").first().waitFor();
+  await page.locator(".pageExample:not(.shopDemo) button:enabled").first().waitFor();
   assert.notEqual(await headingScore.innerText(), originalText);
   for (const [i,expected] of ["Login address matches","Possible impersonation","Unable to verify"].entries()) {
     await page.locator(".cases button").nth(i).click();
@@ -251,7 +257,7 @@ async function run(browser) {
   await screenshot.click();
   await settled();
   await page.getByText("Technical details").click();
-  assert.match(await page.locator(".result > details").innerText(), /No mismatch detected/);
+  assert.match(await page.locator(".result > details[open]").filter({hasText:"Technical details"}).innerText(), /No mismatch detected/);
   await page.getByText("Technical details").click();
   await check({url:"https://unrelated.example"});
   await screenshot.click();

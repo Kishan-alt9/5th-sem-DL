@@ -31,7 +31,8 @@ function observe() {
   }
   const observer = new MutationObserver(records => {
     if (records.some(r => r.attributeName === "action" || r.attributeName === "type")) probe.inspectForms();
-    if(records.some(r=>r.attributeName==="action")) checkout.inspect();
+    if(records.some(r=>r.attributeName==="action" ||
+        (r.attributeName==="src" && r.target.tagName==="SCRIPT"))) checkout.inspect();
     schedule();
   });
   function start() {

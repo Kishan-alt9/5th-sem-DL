@@ -148,3 +148,16 @@ Collect newer screenshots with independent labels, audit ambiguous groups,
 include real third-party login flows and measure false warnings and missed
 attacks on a separate paired dataset. Compare several training seeds and
 inspect errors before changing the model or threshold.
+
+## Phase 2 checkout demo
+
+Open the demo and scroll to **Would you pay on this page?** Start with the
+ordinary sale. Add pressure to buy, then try the changed destination and
+script examples separately. Each button creates a fresh checkout. Ask the
+class why a genuine checkout might also use an external payment provider.
+
+The link preview uses a trained CNN. The separate domain network uses 11
+features of the address and public suffix. It misses many phishing pages
+on its own. The shop and checkout examples use observable warning clues,
+not trained fraud labels. They provide reasons to investigate and do not
+prove fraud. No actual payments, malicious scripts or live scam sites are needed.

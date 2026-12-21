@@ -135,11 +135,18 @@ globalThis.fetch=async url=>{
   const updated=await checks();
   assert.equal(updated.review,true);
   assert.equal(updated.shop.length,2);
-  assert.match(updated.payment.join(" "),/different origin/);
+  assert.match(updated.payment.join(" "),/changed where it sends/);
   assert.doesNotMatch(JSON.stringify(updated),/private-token|different.example|85%/);
+  await page.evaluate(()=>{
+    const form=document.forms[0];
+    const replacement=form.cloneNode(true);
+    replacement.action="https://replacement.example.org";
+    form.replaceWith(replacement);
+  });
+  assert.equal((await checks()).risk,true);
   await popup.reload();
   await popup.locator(".checks summary").click();
-  assert.match(await popup.locator(".checks").innerText(),/different origin/);
+  assert.match(await popup.locator(".checks").innerText(),/changed where it sends/);
   assert.match(await popup.locator(".message").innerText(),/Pause before paying/);
   await popup.getByText("Domain patterns",{exact:false}).first().waitFor();
   console.log("Shop context, card destination change, popup and privacy passed");

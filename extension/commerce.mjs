@@ -39,23 +39,33 @@ export function paymentScriptHint(code) {
 }
 
 export function watchCheckout(doc,address) {
-  const destinations=new WeakMap(), initialScripts=new WeakSet();
+  const destinations=new WeakMap(), scriptOrigins=new WeakMap();
   const events=new Set();
   let paymentRisk=false;
-  let loaded=false, seenCard=false;
+  let seenCard=false, lastOrigin=null;
   function inspect() {
     const hadCard=seenCard;
     const fields=doc.querySelectorAll(paymentSelector);
     if(fields.length) seenCard=true;
+    const forms=new Set();
     for(let i=0;i<Math.min(fields.length,24);i++) {
-      const form=fields[i].form;
-      if(!form) continue;
+      if(fields[i].form) forms.add(fields[i].form);
+    }
+    for (const form of forms) {
       let target;
       try {target=new URL(form.getAttribute("action") || address.href,doc.baseURI);}
       catch {continue;}
-      if(target.protocol==="http:") {paymentRisk=true;events.add("Card form uses an unencrypted destination.");}
-      const previous=destinations.get(form);
-      if(previous && previous!==target.origin) {paymentRisk=true;events.add("The address receiving the card form changed to a different origin.");}
+      if(target.protocol==="http:") {
+        paymentRisk=true;
+        events.add("Card form uses an unencrypted destination.");
+      }
+      const previous=destinations.get(form) || (forms.size===1 ? lastOrigin : null);
+      if(forms.size===1) lastOrigin=target.origin;
+      else lastOrigin=null;
+      if(previous && previous!==target.origin) {
+        paymentRisk=true;
+        events.add("The checkout changed where it sends your card details.");
+      }
       destinations.set(form,target.origin);
     }
     if (!seenCard) return;
@@ -64,24 +74,21 @@ export function watchCheckout(doc,address) {
     for(let i=scripts.length-1;i>=Math.max(0,scripts.length-160);i--) {
       const script=scripts[i];
       if(script.src) {
-        if(loaded && hadCard && !initialScripts.has(script)) {
-          try {
-            if(new URL(script.src).origin!==address.origin)
-              events.add("A new external script appeared after checkout was shown.");
-          } catch {continue;}
-        }
+        try {
+          const origin=new URL(script.src).origin;
+          if(hadCard && origin!==address.origin && scriptOrigins.get(script)!==origin)
+            events.add("A new external script appeared after checkout was shown.");
+          scriptOrigins.set(script,origin);
+        } catch {continue;}
       } else if(left>0 && (!script.type || /javascript|^module$/i.test(script.type))) {
         const code=script.textContent.slice(0,Math.min(left,32000));
         left-=code.length;
-        if(paymentScriptHint(code)) {paymentRisk=true;events.add("Inline code references card fields, input events and network requests together.");}
+        if(paymentScriptHint(code)) {
+          paymentRisk=true;
+          events.add("One script mentions card fields, typing or form submission, and sending data.");
+        }
       }
     }
-    for(const script of scripts) initialScripts.add(script);
-  }
-  function start() {
-    for(const script of doc.scripts) initialScripts.add(script);
-    inspect();
-    loaded=true;
   }
   function report(flags) {
     inspect();
@@ -99,5 +106,5 @@ export function watchCheckout(doc,address) {
       review:risk || shop.length>=2 || flags.insecurePassword || flags.targetChanged ||
         (flags.latePassword && flags.externalPassword)};
   }
-  return {start,inspect,report};
+  return {start:inspect,inspect,report};
 }

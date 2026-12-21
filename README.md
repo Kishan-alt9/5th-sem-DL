@@ -66,6 +66,41 @@ For an offline exercise after the build, run `node tests/protection.cjs`.
 An isolated Edge profile uses synthetic feeds and maps test domains to a local
 server. No known malicious website is required.
 
+## Phase 2 shopping, behaviour and link previews
+
+- Hover over an external HTTP(S) link for 400 ms or focus it with the keyboard.
+  The extension sends its origin to the local worker. The hostname CNN checks the
+  name without visiting the target. Unpacked browsers that support rule simulation
+  can also report listed hosts. Escape dismisses the preview. It cannot predict a
+  redirect, read the destination page or check a particular path.
+- Open **Shopping & activity** for English sales cues, sign-in changes and payment
+  warnings. A sale alone is insufficient. Two sales cues in a shopping context
+  trigger a review. A changed card destination, unencrypted card form or combination
+  of inline script references can prompt caution. External script arrivals are
+  hints and legitimate payment processors can cause them. The check samples
+  page text and inline code locally. Only fixed descriptions and flags leave
+  the page for the extension. No entered values are needed.
+- **Domain patterns** is a separate experimental network using the public suffix
+  snapshot and address structure. It has no registration dates, hosting provider
+  history or live DNS records. It does not contribute to automatic blocks.
+- These checks cannot verify that a store is fake or a script stole data.
+  They miss hidden frames, external script contents, some dynamic changes and
+  unrecognized payment fields. The shop and behaviour rules have no measured
+  fraud or skimmer detection rate. The original page model scores stay separate.
+
+Run the dashboard with `.\start.cmd` and open [the checkout examples](http://127.0.0.1:8000/#demo).
+The four examples use the extension's actual rules with detached, disabled fields.
+
+### Reproduce the domain model
+
+With the project's Phish360 hostname cache, run `python -m training.infrastructure`
+and rebuild the frontend. The trainer uses the same JS feature code as the
+browser and checks prediction agreement. The 11-16-8-1 MLP was fitted on 5,540
+pages with a separate 1,390-page validation split. In the archived domain-separated
+test of 2,551 pages it caught 438 of 1,163 phishing samples and flagged 56 of
+1,388 genuine samples. These results apply only to this auxiliary model.
+See `results/metrics/infrastructure.json` for fitted weights and counts.
+
 ## How an automatic scan works
 
 | Input | What runs |

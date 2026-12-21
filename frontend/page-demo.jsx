@@ -1,3 +1,4 @@
+import {watchCheckout} from "../extension/commerce.mjs";
 import {useState} from "react";
 import {createProbe} from "../extension/features";
 import {request} from "./scan";
@@ -63,6 +64,55 @@ export function PageDemo() {
       </section>
       <div className="report">{scan ? <Result scan={scan}/> :
         <p className="fine">The hostname stays fixed at example.org. Watch how the other signals change.</p>}</div>
+    </div>
+  </section>;
+}
+
+// Use the same observer on detached DOM nodes. No payment input or live code.
+function checkoutExample(step) {
+  const doc=document.implementation.createHTMLDocument();
+  const url=new URL("https://store.example/");
+  const form=doc.createElement("form");
+  form.action=url.href;
+  const input=doc.createElement("input");
+  input.autocomplete="cc-number";
+  input.disabled=true;
+  const offer=doc.createElement("p");
+  offer.textContent=step===1 ? "Buy now. 85% off. Only 2 left." : "Buy now. 20% off.";
+  form.append(input);
+  doc.body.append(offer,form);
+  const observer=watchCheckout(doc,url);
+  observer.start();
+  if(step===2) form.action="https://different.example/";
+  if(step===3) {
+    // Inert tokens exercise the pattern check without collecting any data.
+    const specimen=doc.createElement("script");
+    specimen.textContent="cc-number addEventListener('change' XMLHttpRequest";
+    doc.body.append(specimen);
+  }
+  return observer.report({});
+}
+
+const shopSteps=["Ordinary sale","Add pressure to buy","Change payment destination","Check script clues"];
+export function CheckoutDemo() {
+  const [step,select]=useState(0);
+  const result=checkoutExample(step);
+  const hints=[...result.shop,...result.payment];
+  return <section className="pageExample shopDemo">
+    <h2>Would you pay on this page?</h2>
+    <p>Try four simulated checkouts. These use the extension's rules. No payment is taken or sent.</p>
+    <div className="workspace">
+      <section className="sample">
+        {shopSteps.map((title,i)=><button key={title} aria-pressed={step===i}
+          onClick={()=>select(i)}>{title}</button>)}
+      </section>
+      <section className="report" aria-live="polite" data-state={result.review?"warning":"clear"}>
+        <h2>{result.risk?"Pause before paying":result.review?"Check this shop":"No matching warning signs"}</h2>
+        {hints.length ? hints.map(hint=><p key={hint}>{hint}</p>) :
+          <p>A 20% discount alone gives us no reason to flag this shop.</p>}
+        <p className="fine">{step===3 ? "We checked a sample of text for code patterns. A legitimate payment service can have these too." :
+          "These clues cannot prove whether a seller is honest. Verify the store independently."}</p>
+      </section>
     </div>
   </section>;
 }
