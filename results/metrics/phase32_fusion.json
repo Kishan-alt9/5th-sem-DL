@@ -1,0 +1,25 @@
+{
+  "rows": 349,
+  "phishing": 112,
+  "candidate": "hybrid_43",
+  "installed": {
+    "review": {
+      "misses": 6,
+      "false_alarms": 11
+    },
+    "strong": {
+      "misses": 20,
+      "false_alarms": 2
+    }
+  },
+  "candidate_swap": {
+    "review": {
+      "misses": 6,
+      "false_alarms": 8
+    },
+    "strong": {
+      "misses": 25,
+      "false_alarms": 1
+    }
+  }
+}

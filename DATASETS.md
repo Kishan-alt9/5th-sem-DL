@@ -105,6 +105,60 @@ Each run used 445 phishing and 947 genuine development pages, including
 See results/metrics/phase31_probe.json for counts. No candidate was exported.
 The combined browser model still needs separate evaluation.
 
+## Phase 3.2 hostname comparison
+
+Run with the Phase 3.1 arrays, project Python environment, frontend dependencies
+and Edge installed. Set PV_EDGE for a nonstandard Edge executable path.
+
+```text
+python -m training.phase32
+python -m training.phase32_eval
+python -m training.phase32_fusion
+```
+
+All candidates see the same lowercased ASCII hostname tokens. They receive
+no paths, queries, credentials or page contents. Of 7,776 training rows,
+6,804 fit weights and 972 from separate domain groups select the epoch.
+The 1,398 development rows (446 phishing) are separate from both groups.
+Neither test set participates. Seeds 42, 43 and 44 each use up to 15 epochs.
+
+The CNN uses the existing 253-byte input. The recurrent models use 96 bytes.
+The longest observed training and development inputs are 93 and 76 bytes.
+A future release must route longer hosts to the original CNN or retrain
+at full width. The hybrid applies convolution and pooling before two
+16-unit LSTMs reading in opposite directions. Its shorter input and
+pooling both affect latency, so speed differences are for these specific
+implementations. The plain BiLSTM skips convolution and pooling before
+the recurrent layer.
+
+For each development fold, calibrate on the other four domain-separated
+folds at 5% and 1% false alarm budgets. The measured rates can exceed
+the budgets. Compare mean recall over seeds. The installed CNN is a
+single reference trained with earlier data and model selection. These
+are development estimates using recalibrated cutoffs. They do not
+measure the complete extension or its current warning settings.
+
+| Hostname model | Recall at review | False alarms | Recall at strong | Parameters |
+| --- | ---: | ---: | ---: | ---: |
+| Installed CNN reference | 38.1% | 5.4% | 13.7% | 14,737 |
+| Retrained CNN | 40.6% | 5.1% | 18.8% | 14,737 |
+| BiLSTM | 37.1% | 5.0% | 17.8% | 8,353 |
+| CNN + BiLSTM | 42.7% | 5.0% | 22.4% | 13,249 |
+
+See results/metrics/phase32.json for each run. The local Edge benchmark
+warms up each scorer with 64 calls, then measures individual JavaScript
+forward passes, excluding loading and feature extraction. Size is compact
+JSON weight payload bytes before compression. All predictions must agree
+with TensorFlow within 0.00001. Checkpoints stay in ignored models/phase32.
+
+The hybrid led the review comparison. Seed 43 had the lowest internal
+validation loss among hybrids. A direct swap into the frozen fusion model
+reproduced six misses with eight false alarms instead of eleven at review,
+but high-risk misses rose from 20 to 25 with one fewer false alarm.
+This was a compatibility check on the original 349 calibration examples,
+not an independent evaluation. Keep the installed branch and thresholds.
+Retrain fusion with out-of-sample scores before considering deployment.
+
 ## Shortlist
 
 | Source | Best use | What to check before adoption |

@@ -16,7 +16,7 @@ function maxima(a, b) {
   return a.map((v, i) => Math.max(v, b[i]));
 }
 
-function convolution(x, [kernel, bias]) {
+export function convolution(x, [kernel, bias]) {
   const out = [];
   for (let pos = 0; pos <= x.length - kernel.length; pos++) {
     const y = bias.slice();
