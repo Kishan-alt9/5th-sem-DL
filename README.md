@@ -1,76 +1,92 @@
 # PhishVision
 
-**Visual Phishing Detection Using Deep Learning and Brand Impersonation Analysis**
+PhishVision checks a browser tab for phishing patterns even if no brand is recognized.
+The Chrome extension runs automatically on permitted HTTP and HTTPS pages. With
+the trained weights bundled, tab checks and pasted links run inside Chrome.
+The dashboard and optional screenshot checks need the local Python service.
 
-A copied login page can look familiar while its address belongs to someone else.
-PhishVision checks public web addresses against a local domain threat list.
-A second MobileNetV2 model screens screenshots for phishing-like layouts,
-including pages outside the four brands that can be identified by name.
+## Start the browser scanner
 
-This local Windows mini project recognizes **Dropbox, Microsoft, PayPal and Yahoo**.
-The scanner reads an uploaded screenshot in memory. It never visits the supplied
-address, collects passwords or writes uploads to disk. Use a redacted screenshot
-and omit private query strings. The tool cannot establish that a site is safe.
+1. For the first build or after retraining, open PowerShell in `C:\workspace\5th-sem-DL`
+   and run `npm.cmd --prefix frontend run build`. The build exports the trained weights
+   into the extension. If weights are missing, it warns and falls back to the API.
+2. At `chrome://extensions`, reload PhishVision. On first install, turn on Developer
+   mode, choose **Load unpacked** and select the repository's `extension` folder.
+3. Review the new site access request. Automatic checks need permission to run on
+   the pages you want scanned. Refresh existing tabs after reloading the extension.
+4. Pin PhishVision. The badge shows **!** for high risk, **?** for review, **LOW**
+   for fewer risk signals and a dash for incomplete scans. Click to inspect the
+   scores or rescan. A low score cannot establish safety. The extension does not
+   block submissions or downloads.
 
-## React quick start
+For the dashboard or optional screenshot checks, start `.\start.cmd` and keep it open.
+Open the [interactive page demo](http://127.0.0.1:8000/#demo) to compare three
+inert examples with a fixed hostname. The example adds a disabled password field
+and changes its destination. The heading can be changed independently. The same feature extractor and API evaluate every
+step. No example site is opened and no form is submitted.
 
-From this project folder on Windows, run `.\start.cmd` and open
-[the React dashboard](http://127.0.0.1:8000/). The same local Python server
-runs inference and serves the dashboard. The launcher builds both React
-interfaces with Node.js and npm. The first install needs internet access.
-After that, the UI loads locally without a CDN. Stop the server with Ctrl+C.
+## How an automatic scan works
 
-For Chrome, reload PhishVision in `chrome://extensions` after updating.
-Click the toolbar icon to scan the visible tab. **Scan details** shows
-the checks behind the result. **Check a link** checks a pasted address
-without opening it. **Scan tab** returns to the visible page and rescans it.
-The dashboard accepts a screenshot by file picker, drag and drop or paste.
-Use a redacted image of the same page. Expand the threat list, protocol,
-page layout and brand rows to see what ran and why a warning appeared.
-**Save report** downloads a text summary with the hostname and scan time.
-It leaves out paths, query strings, filenames and screenshots. Use **Clear**
-to discard the current form and report. Use **[Performance](http://127.0.0.1:8000/#performance)**
-to compare strong warnings with the broader review prompts. This display
-changes the historical results shown, never the live model settings.
+| Input | What runs |
+| --- | --- |
+| Address | The character-level 1D CNN reads a normalized hostname, left-padded to 253 bytes. A separate offline suffix check looks for a domain embedded before an unrelated ending. |
+| DOM | A 32- and 12-unit neural network reads ten capped, log-scaled element counts, including forms, password fields and links. |
+| Content | A neural text classifier uses 1,024 hashed word-presence features from up to 24 headings. It reads Latin letters and can miss other scripts. |
+| Behavior | An observer tracks password fields, hidden inputs alongside forms, iframes alongside forms, late form changes, cross-origin destinations and HTTP destinations. It does not inspect input values. |
+| Final network | A trained 8 → 12 → 6 → 1 MLP combines the three scores, two availability flags and three form interaction cues retained over the document's lifetime. |
+| Assessment | Validation cutoffs separate low signals, review and high risk. Explicit rules can raise caution for misleading hostnames, HTTP, changes in a password form's destination and other observed behavior. |
 
-The top assessment combines evidence. A **Threat list match** takes priority.
-A brand mismatch or a similar layout is a prompt to check independently.
-A listed login hostname alone does not prove safety. A missing or stale
-feed is shown explicitly. A domain without a match can still contain
-malicious content. This tool does not analyse downloads, scripts or redirects.
+The training archive contains page snapshots without event histories. The network
+learned from the form features visible in those snapshots. At runtime, detected
+form changes can impose a minimum warning level. The popup separates the learned
+score from the risk decision. Earlier observations persist until a new document
+loads. A dynamic single-page site can therefore retain an earlier warning.
+Only the top document is observed. Content inside iframes and shadow roots, network
+traffic, downloads, script behavior and rapid transient changes can be missed.
 
-### Interactive performance dashboard
+## Understanding the popup
 
-Move the warning slider to review 1,001 settings on the same 1,493 historical
-screenshots. The page explains missed attacks, false alarms and the fraction
-of warnings on phishing examples. Expand the outcome table and select a cell
-for a plain-language explanation. Select a brand for a breakdown of mistakes.
-Open the technical panels for ROC, precision-recall, training curves and the
-custom CNN comparison. Only the brand classifier has saved epoch histories.
+Read the advice first. Expand **Technical details** for the model scores.
+**Possible trackers** lists distinct services matched locally from resource
+entries in the top page. A request can be blocked or come from cache. It
+does not prove a service recorded your activities. **Ad links** checks
+explicitly marked links for HTTP, embedded credentials and possible downloads.
+Open this row to see recognized ad services. It cannot inspect other sites'
+frames, hidden redirects, or the files themselves. Unmarked ads can be missed.
 
-The browser bundles the saved aggregate results at build time. The curves
-use 0.1 percentage point steps. The reported ROC AUC uses full-precision
-model scores. Rebuild after changing results. No slider action updates
-the live models or evaluates the domain feed. See [DATASETS.md](DATASETS.md)
-for candidate datasets and the independent evaluation plan.
+Both checks are separate from the phishing model. They use a small built-in
+set of rules, make no extra requests, block nothing and send no findings to
+the API. Rescan after the page loads. Service names reset on a new document.
+After rebuilding, reload the extension and refresh existing tabs.
 
-### Reputation data and privacy
+## What stays local
 
-The cache is HaGeZi TIF Mini, from the [published threat feeds](https://github.com/hagezi/dns-blocklists)
-([licence](https://github.com/hagezi/dns-blocklists/blob/main/LICENSE)).
-The list includes phishing, malware, scams and other threats. It cannot tell
-which threat applies to a specific match. Exact DNS names and their children
-are checked offline. No scan sends the address or image off this computer.
-The scanner never connects to addresses found in the list.
+With bundled weights, automatic and pasted-link checks make no network requests.
+For screenshot checks or a server-only build, the extension sends the scheme,
+hostname and available page features to loopback. These consist of ten counts,
+a 128-byte heading vector and booleans. Hashed words may be guessable. The
+scanner never fetches a submitted address, sends raw headings, form values,
+cookies, URL paths or queries to the API, or saves scan inputs. It does not
+use a domain reputation feed. Screenshots are optional and require clicking
+**Analyze visible screenshot** or uploading a file. Hide private details first.
 
-At startup a separate updater gets the same public text file for everyone
-from jsDelivr when the list is missing or over eight hours old. Set
-`$env:PHISHVISION_OFFLINE="1"` before launch to skip it. On a long-running
-server run `.\.venv\Scripts\python.exe -m training.update_threats` to refresh.
-The updater checks title, timestamp, count and format before replacing the cache.
-The health endpoint shows availability and age. A fresh clone has no cache.
+The [dashboard](http://127.0.0.1:8000/) handles pasted links and redacted
+screenshots. A link alone receives an address assessment. With an image, the
+dashboard uses a separately evaluated average of hostname and layout scores.
+Live page analysis requires the extension. **Performance** shows archived
+browser-model results first and retains older image-model charts separately.
 
-### Rebuild the page classifier
+## Visual recognition
+
+The new MobileNetV2 head supports 32 target labels. It accepts predictions at
+0.93 and otherwise abstains. The original four-label specialist can corroborate
+one of the top two uncertain guesses at 0.91. If the expanded weights are
+unavailable the specialist can still run. Only four brands have reviewed exact
+login hostnames. Recognition of a different brand does not establish a mismatch.
+All automatic browser checks work without either brand classifier.
+
+## Rebuild the original screenshot encoder
+
 
 After preparing the manifest and training the brand model below, run these
 commands in the same PowerShell session with the same archive and interpreter.
@@ -88,35 +104,7 @@ The named phishing folders and randomly collected other screenshots can differ i
 page type and capture style. The model can learn a login layout instead of malicious
 intent. Use the reported benchmark only for this dataset.
 
-## Launch on this PC
-
-Use the working checkout and the existing virtual environment.
-
-```powershell
-Set-Location 'C:\workspace\5th-sem-DL'
-.\start.cmd
-```
-
-Port 8000 serves the dashboard and API. The extension works with the
-dashboard tab closed. The first screenshot can take several seconds while
-TensorFlow loads. The former Streamlit UI is optional for older demos.
-Launch it separately with `.\.venv\Scripts\python.exe -m streamlit run app.py`
-on port 8501 if needed. The launcher no longer starts it.
-
-## Three classroom examples
-
-Open [Presentation mode](http://127.0.0.1:8000/#demo) in a fresh tab after starting the server.
-The normal Scanner and Performance views stay separate. The local dashboard build
-includes yahoo.png and uncertain.png when present. Keep the build local and do not
-publish the bundled archive images. The buttons call the same image inference API.
-They do not navigate to the example domains or use saved predictions.
-
-Compare the same Yahoo image with a matching and a mismatched hostname.
-Then show how the confidence cutoff prevents a weak guess. These examples
-illustrate the brand check only. The independent layout check marked all three
-for review in testing. A matching host alone cannot prove a page is safe.
-
-## Two-minute offline demonstration
+## Optional screenshot demonstration
 
 Open **Scanner**. Select files from [the local demo folder](data/processed/demo/).
 These are selected validation screenshots from a research archive. Treat them as
@@ -159,7 +147,7 @@ npm.cmd --prefix frontend run build
 
 The explicit interpreter avoids activation and PowerShell execution-policy issues.
 
-## Reproduce the experiment
+## Reproduce the original visual experiment
 
 Run from the project root. Installation, the initial research download and the
 first ImageNet weight fetch require internet. The scanner and subsequent runs
@@ -194,7 +182,7 @@ local path to the same ZIP.
 | Component | Responsibility and reason |
 | --- | --- |
 | `frontend/`, `extension/` | React dashboard and Chrome popup share scan logic, results and styling. esbuild produces local JS and CSS bundles. |
-| `src/api.py` | Loopback API serves the React dashboard, runs both models and returns optional Grad-CAM images. |
+| `src/api.py` | Loopback API serves the React dashboard, runs local inference and returns optional Grad-CAM images. |
 | `app.py`, `.streamlit/config.toml` | Optional legacy Streamlit demo. |
 | `src/preprocessing.py` | Pillow decodes real PNG/JPEG bytes and checks the 10 MB and 16 megapixel limits. Training and inference share the RGB conversion, bilinear resize and pixel scale. |
 | `src/brand_classifier.py` | Loads a trusted local Keras model and ordered labels. A low top score produces Unknown so a weak guess cannot drive the domain rule. |
@@ -214,7 +202,7 @@ of the host comparison. For example, `https://unrelated.example/www.paypal.com`
 has hostname `unrelated.example`. The rule compares only hosts. It does not
 verify TLS, ownership, redirects, protocol security or page content.
 
-## Data and training
+## Original brand data and training
 
 [Phish-IRIS v1](https://doi.org/10.17632/tk4fkswtj5.1), Ahmet Selman Bozkir
 and Firat Coskun Dalgic, 2018, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
@@ -245,7 +233,7 @@ different question. The archive lacks verified image/URL pairs for this evaluati
   of unsupported images rejected. Break ties toward a higher threshold.
   The top score is a model output, never a probability of phishing.
 
-## Evidence and limits
+## Original brand experiment and limits
 
 The saved model got **147/213 (69.01%)** top choices right on the supported
 brands. The 0.91 cutoff retained **63/213**, including **62 correct**. It still
@@ -258,56 +246,33 @@ different languages and image distortion can all affect results. A supplied
 screenshot may belong to a different URL. A match only indicates a listed host.
 When in doubt, use a trusted bookmark or open the official app independently.
 
-Future work should prioritize newer independent screenshots, manual review of
-ambiguous examples, more complete login lists, and an independently labeled
-paired dataset such as [Phish360](https://web.cs.hacettepe.edu.tr/~selman/phish360-dataset/)
-after checking access terms and overlap. Read [VIVA_NOTES.md](VIVA_NOTES.md)
-for the oral explanation and [PROGRESS.txt](PROGRESS.txt) for the experiment log.
+## Reproduce the browser experiment
 
-## One-click extension
+After the original screenshot encoder is available, follow [DATASETS.md](DATASETS.md)
+to prepare Phish360 and fit the hostname, screenshot, DOM, heading, fusion and
+expanded brand models. The archived arrays and model binaries are local and
+excluded from Git. A clean checkout needs those steps. The scanner returns
+incomplete results when required inputs or weights are unavailable.
 
-Run `.\start.cmd` to build the bundle and start the API. A fresh checkout
-needs model files and local data as explained above. Avoid loading the
-extension until the build finishes.
+The API exposes `GET /health`, `POST /check-host` and `POST /analyze`.
+The optional `X-PhishVision-Page` header accepts only a compact validated summary.
+The screenshot endpoint accepts PNG or JPEG bytes up to 10 MB.
 
-Open chrome://extensions, enable Developer mode and choose Load unpacked.
-Select the extension folder containing manifest.json. Pin PhishVision.
-Click its icon on a non-sensitive HTTP(S) page to scan the visible area.
-The popup sends the protocol and hostname to loopback for reputation checks.
-On a threat list hit it skips capture. Otherwise it sends a JPEG to loopback.
-A screenshot can show private data. Scan only before entering personal details.
-Matching a listed host cannot establish safety. Unsupported pages may be
-misidentified. The brand confidence measures recognition only.
+## Verification
 
-GET /health reports the web framework and process availability. The first
-POST /analyze loads the saved model. Send a PNG or JPEG body with its MIME
-type and the X-PhishVision-Host header (hostname only). No URL is fetched.
-The API uses FastAPI when installed or Starlette when FastAPI is absent.
-Run `node --test frontend/scan.test.mjs frontend/performance.test.mjs` for the presentation and address tests.
-Run `node tests/popup.cjs` with the API active, Microsoft Edge installed,
-and local demo files present. It exercises the built React UIs in a temporary
-browser profile with simulated Chrome tab selection and capture. It never
-visits submitted addresses. The first command needs no running API.
-
-### Supplemental brand recognition
-
-The reviewed login addresses in `config/brand_domains.json` only support exact
-address checks. Editing that file cannot teach the model a new logo.
-When the primary classifier abstains, the local API can suggest another brand
-using frozen MobileNetV2 features and kernel ridge regression. Hints remain available in the API and never change a verdict. The extra brand evaluation remains in the saved metrics.
-
-After preparing the archive and training the primary classifier, run these
-commands from the same PowerShell session as above. Use the same archive,
-manifest, processed arrays and backbone for both commands. Restart the API
-after rebuilding. The first command also evaluates a separate experimental
-screen under `models/candidate`, leaving the deployed screen unchanged.
+Run these from the project root with the API running on port 8000 for the two browser tests.
 
 ```powershell
-& $python -m training.upgrade_screen "$raw\phish-iris.zip"
-& $python -m training.train_references
-npm.cmd --prefix frontend run build
+.\.venv\Scripts\python.exe -B -m pytest -q -rs -p no:cacheprovider
+node --test frontend/scan.test.mjs frontend/performance.test.mjs
+node tests/popup.cjs
+$env:PV_NATIVE = "1"
+node tests/popup.cjs
+Remove-Item Env:PV_NATIVE
 ```
 
-The second command writes local weights to `models/references.npz` and
-aggregate counts to `results/metrics/references.json`. Without weights,
-the app still runs the original checks. The Performance tab shows the original visual evaluation.
+The default browser test uses isolated Edge and simulated Chrome messaging.
+The native test loads the real unpacked extension in a temporary Edge profile
+and verifies that live changes update the badge. Both use only local fixtures.
+See [RESULTS.md](RESULTS.md) for measurements, [VIVA_NOTES.md](VIVA_NOTES.md)
+for a short explanation and [PROGRESS.txt](PROGRESS.txt) for the experiment log.

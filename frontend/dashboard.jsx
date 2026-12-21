@@ -2,9 +2,10 @@ import {useEffect, useRef, useState} from "react";
 import {createRoot} from "react-dom/client";
 import {ArrowRight, ImagePlus, Link2, LockKeyhole, X, RefreshCw, ScanLine, ChartNoAxesColumn} from "lucide-react";
 import {Logo} from "./shared";
-import {request, parseAddress, names} from "./scan";
+import {request, parseAddress, names, value} from "./scan";
 import {Coverage, Report} from "./report";
 import {Metrics} from "./metrics";
+import {PageDemo} from "./page-demo";
 import "./dashboard.css";
 
 function Preview({file, data, remove, busy}) {
@@ -33,7 +34,7 @@ function Preview({file, data, remove, busy}) {
   </figure>;
 }
 
-function Scanner({feed, active}) {
+function Scanner({active}) {
   const [file, setFile] = useState(null);
   const [scan, setScan] = useState(null);
   const [drag, setDrag] = useState(false);
@@ -78,7 +79,7 @@ function Scanner({feed, active}) {
       const url = parseAddress(value);
       setScan({busy: "Checking domain…", host: url.hostname});
       let data = await request(url);
-      if (file && !data.site.feed.matched) {
+      if (file) {
         setScan({busy: "Checking screenshot…", host: url.hostname});
         try {
           data = await request(url, file, true);
@@ -127,7 +128,7 @@ function Scanner({feed, active}) {
           {scan?.data ? <RefreshCw size={16}/> : <ArrowRight size={17}/>}</button>
       </form>
       <div className="report" ref={report}>
-        {scan ? <Report scan={scan}/> : <Coverage feed={feed} withImage={!!file}/>}
+        {scan ? <Report scan={scan}/> : <Coverage withImage={!!file}/>}
       </div>
     </div>
     <footer><LockKeyhole size={14}/>Scans run on this device. PhishVision doesn’t save your screenshots.</footer>
@@ -162,10 +163,10 @@ function Demo() {
   const {data,busy,error} = result;
   const matched = data?.decision === "No mismatch detected";
   const mismatch = data?.decision === "Possible impersonation";
-  const listed = data?.site.feed.matched;
-  const decision = listed ? "Domain on threat list" : matched ? "Login address matches" : data?.decision;
+  const decision = matched ? "Login address matches" : data?.decision;
   return <main className="demo">
-    <div className="heading"><h1>Can you trust the login page?</h1></div>
+    <PageDemo/>
+    <div className="heading"><h2>Optional visual check</h2></div>
     <p>Offline classroom examples. Each button runs the local model on an archived screenshot and a simulated address.</p>
     <div className="cases">{scenarios.map(([label],i)=>
       <button key={label} disabled={busy} aria-pressed={selected===i} onClick={()=>run(i)}>{label}</button>)}</div>
@@ -179,19 +180,21 @@ function Demo() {
         {busy && <p>Running the image models locally…</p>}
         {error && <p>{error}</p>}
         {!busy && !error && !data && <p>Compare the first two examples. The screenshot stays identical. Only the address changes.</p>}
-        {data && <div data-state={listed || mismatch ? "alert" : matched ? "clear" : "warning"}>
+        {data && <div data-state={mismatch ? "alert" : matched ? "clear" : "warning"}>
           <div className="host">{data.hostname}</div>
-          <h2>{decision}</h2>
-          <p>{listed ? data.site.reason : matched ? "The model recognises the brand and the hostname matches its reviewed login address. This alone cannot prove safety." :
+          <h2 className="identity">{decision}</h2>
+          <p>{matched ? "The model recognises the brand and the hostname matches its reviewed login address. This alone cannot prove safety." :
             mismatch ? "The same brand appears on an unrelated hostname. This is a possible impersonation. Avoid entering credentials." :
             data.brand ? data.reason : data.confidence != null ? "The strongest brand prediction falls below the acceptance cutoff. Verify the address independently." : "The brand model could not run."}</p>
           <dl>
             <div><dt>Recognised brand</dt><dd>{names[data.brand] || "Unverified"}</dd></div>
             {data.confidence != null && <div><dt>Top brand score / cutoff</dt><dd>{(100*data.confidence).toFixed(1)}% / {(100*data.threshold).toFixed(0)}%</dd></div>}
             <div><dt>Layout check</dt><dd>{data.site.visual.state}</dd></div>
-            <div><dt>Threat list</dt><dd>{data.site.feed.state==="unavailable" ? "Unavailable" : (listed?"Listed":"No match")+" ("+data.site.feed.state+")"}</dd></div>
+            <div><dt>Hostname CNN</dt><dd>{value(data.site.address)}</dd></div>
+            <div><dt>Combined model</dt><dd>{value(data.site.combined)}</dd></div>
+            <div><dt>Risk assessment</dt><dd>{data.site.title}</dd></div>
           </dl>
-          <p className="fine">The headline compares brand and address. The layout model and threat list are separate checks. Brand confidence measures recognition, not safety.</p>
+          <p className="fine">The headline compares brand and address. The risk assessment uses separate evidence. Brand confidence measures recognition, not safety.</p>
         </div>}
       </section>
     </div>
@@ -207,21 +210,13 @@ function App() {
     window.addEventListener("hashchange", sync);
     return () => window.removeEventListener("hashchange", sync);
   }, []);
-  const [feed, setFeed] = useState(null);
-  useEffect(() => {
-    const refresh = () => fetch("/health").then(response => response.json())
-      .then(info => setFeed(info.threat_list)).catch(() => setFeed({state:"unavailable"}));
-    refresh();
-    const timer = setInterval(refresh, 60000);
-    return () => clearInterval(timer);
-  }, []);
   return <>
     <header><nav>
       <Logo/>
       <button aria-pressed={!metrics && !demo} onClick={() => {location.hash = "scanner";}}><ScanLine size={16}/>Scanner</button>
       <button aria-pressed={metrics} onClick={() => {location.hash = "performance";}}><ChartNoAxesColumn size={17}/>Performance</button>
     </nav></header>
-    <div hidden={metrics || demo}><Scanner feed={feed} active={!metrics && !demo}/></div>
+    <div hidden={metrics || demo}><Scanner active={!metrics && !demo}/></div>
     {demo && <Demo/>}
     {metrics && <Metrics/>}
   </>;

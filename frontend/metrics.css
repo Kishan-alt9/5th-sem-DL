@@ -1,3 +1,41 @@
+.compareRow, .trade { display:flex; align-items:center; gap:16px; }
+.compareRow { margin-bottom:16px; }
+.compareRow > span, .gridNote { color:#b4bac3; font-size:13px; }
+.compareRow .switch { flex:none; width:310px; margin:0; background:var(--bg); }
+.compareRow .switch button { padding:9px 4px; font-size:14px; }
+.compareRow .switch button[aria-pressed=true] { background:#244037; color:#b8f1d9; }
+.liveMetrics {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+  border:1px solid var(--border); background:var(--bg); border-radius:12px; overflow:hidden;
+}
+.hundred { padding:clamp(18px,2.6vw,32px); --ink:var(--accent); }
+.hundred.mistakes { border-left:1px solid var(--border); --ink:var(--amber); }
+.hundred h2 { font-size:19px; letter-spacing:-.35px; }
+.bigCount { margin:6px 0 16px; color:#dde0e4; font-size:16px; }
+.bigCount strong { font-size:clamp(36px,4vw,46px); font-weight:600; letter-spacing:-1.6px; line-height:1.25; color:var(--ink); }
+.bigCount span { font-weight:600; color:var(--ink); }
+.pageGrid { display:grid; grid-template-columns:repeat(20,1fr); gap:clamp(3px,.45vw,6px); }
+.pageGrid i { aspect-ratio:1; border-radius:3px; background:#363b40; }
+.pageGrid .marked { background:var(--ink); }
+.countLine { margin-top:18px; color:#c1c7cd; line-height:1.65; }
+.liveMetrics b { font-weight:600; color:var(--text); }
+.trade { grid-column:1/-1; padding:18px clamp(18px,2.6vw,32px); background:#1e2124; border-top:1px solid var(--border); color:#ced2d8; }
+.trade svg { color:var(--accent); }
+.gridNote { margin:12px 0 26px; }
+.baseline > summary { padding:18px 0; font-size:16px; text-align:left; gap:14px; font-weight:550; }
+.baseline > summary svg { color:var(--muted); }
+.baseline > .lede { max-width:82ch; margin:0 0 16px; line-height:1.6; }
+.baseline b { color:var(--text); }
+@media (max-width:800px) {
+  .liveMetrics { grid-template-columns:minmax(0,1fr); }
+  .hundred.mistakes { border-left:0; border-top:1px solid var(--border); }
+  .compareRow { flex-direction:column; align-items:stretch; gap:9px; }
+  .compareRow .switch { width:100%; }
+  .bigCount { font-size:14px; }
+  .trade { align-items:flex-start; gap:10px; }
+  .trade svg { margin-top:2px; }
+  .pageGrid i { border-radius:2px; }
+}
 .performance { --amber: #efb674; font-variant-numeric: tabular-nums; }
 .performance .lede { margin: 9px 0 25px; color: #b4bac3; font-size: 15px; }
 .simulator {

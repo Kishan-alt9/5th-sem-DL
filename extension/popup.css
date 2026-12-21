@@ -13,3 +13,20 @@ form label { font-weight: 600; }
 form div { display: flex; gap: 7px; margin-top: 10px; }
 form p { color: var(--muted); font-size: 12px; margin-top: 8px; }
 form + .result { border-top: 1px solid var(--border); }
+.signals, .visualOpt, .partial { padding: 0 18px 12px; font-size: 13px; }
+.signals .combined { padding-top: 9px; margin-top: 6px; border-top: 1px solid var(--border); font-weight: 600; }
+.signals .note { margin: 4px 0; }
+.visualOpt { padding-top: 10px; text-align: center; border-top: 1px solid var(--border); }
+.visualOpt button { color: var(--accent); }
+.visualOpt small { display: block; margin-top: 3px; color: var(--muted); }
+.partial { color: var(--muted); }
+
+.privacy summary { gap: 8px; align-items:center; font-size:14px; }
+.privacy summary b { margin-left:auto; font-size:13px; font-weight:500; color:var(--muted); }
+.privacy summary b:not(.caution) { color:#c5cbd1; }
+.privacy details p { margin-bottom:12px; color:#c5cbd1; }
+.privacy details .providers { color:var(--text); font-weight:600; }
+.privacy summary b.caution, .privacy details .caution, .adAdvice { color:#f4c37d; }
+.adAdvice { font-size:13px; padding:0 18px 12px; }
+details .signals { padding:0; }
+.result > .partial { padding-top:8px; }

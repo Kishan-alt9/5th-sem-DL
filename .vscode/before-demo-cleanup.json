@@ -1,0 +1,27 @@
+{
+  "files.exclude": {
+    "**/__pycache__": true,
+    "**/.pytest_cache": true,
+    "**/.gitkeep": true,
+    ".venv": true,
+    ".streamlit": true,
+    ".vscode": true,
+    "frontend/node_modules": true,
+    "frontend/dist": true,
+    "extension/dist": true
+  },
+  "explorer.fileNesting.enabled": true,
+  "explorer.fileNesting.expand": false,
+  "explorer.fileNesting.patterns": {
+    "README.md": "DATASETS.md, RESULTS.md, VIVA_NOTES.md, PROGRESS.txt",
+    "package.json": "package-lock.json",
+    "*.jsx": "${capture}.css",
+    "*.js": "${capture}.test.mjs",
+    "brand.keras": "metadata.json, best_head.weights.h5",
+    "screen.keras": "screen.json",
+    "manifest.csv": "classes.json, *.npz",
+    "evaluation.json": "classification_report.json, mistakes.json, baseline.json",
+    "training.json": "history.json",
+    "screen.json": "sensitivity.json"
+  }
+}

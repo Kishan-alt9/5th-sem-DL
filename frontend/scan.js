@@ -12,9 +12,10 @@ export function parseAddress(value) {
   return url;
 }
 
-// The address itself is never fetched. Only the protocol and hostname go to loopback.
-export async function request(url, image, explain = false) {
+// Never fetch a submitted address. The optional page summary contains no raw text or URLs.
+export async function request(url, image, explain = false, page = null) {
   const headers = {"X-PhishVision-Host": url.hostname, "X-PhishVision-Scheme": url.protocol.slice(0, -1)};
+  if (page) headers["X-PhishVision-Page"] = JSON.stringify(page);
   if (image) headers["Content-Type"] = image.type;
   if (explain) headers["X-PhishVision-Explain"] = "1";
   const origin = location.protocol === "chrome-extension:" ? "http://127.0.0.1:8000" : "";
@@ -29,44 +30,42 @@ export async function request(url, image, explain = false) {
   }
   const result = await response.json().catch(() => null);
   if (!response.ok) throw Error(result?.error || "The local server couldn’t finish this scan.");
-  if (!result?.site?.feed || !result.site.visual ||
+  if (!result?.site?.address || !result.site.combined || !result.site.visual ||
       result.hostname !== url.hostname.replace(/\.$/, "").replace(/^\[|\]$/g, "")) {
     throw Error("Unexpected result. Restart the updated server and try again.");
   }
   return result;
 }
 
-export const names = {paypal: "PayPal", microsoft: "Microsoft", yahoo: "Yahoo", dropbox: "Dropbox"};
+export const names = {
+  adobe: "Adobe", alibaba: "Alibaba", amazon: "Amazon", amex: "American Express", aol: "AOL",
+  apple: "Apple", att: "AT&T", bmo: "BMO", boa: "Bank of America", bradesco: "Bradesco",
+  chase: "Chase", cibc: "CIBC", dhl: "DHL", dropbox: "Dropbox", facebook: "Facebook",
+  google: "Google", irs: "IRS", itau: "Itaú", linkedin: "LinkedIn", microsoft: "Microsoft",
+  nab: "NAB", natwest: "NatWest", netflix: "Netflix", orange: "Orange", paypal: "PayPal",
+  santander: "Santander", sparkasse: "Sparkasse", tmobile: "T-Mobile", usaa: "USAA",
+  wellsfargo: "Wells Fargo", xfinity: "Xfinity", yahoo: "Yahoo"
+};
 
+export const pct = n => (100 * n).toFixed(1) + "%";
 export function describe(data) {
-  const {feed, visual, http} = data.site;
-  if (feed.matched) return ["alert", "Domain on threat list",
-    "This domain or its parent is listed. Avoid opening it, signing in or downloading files."];
-  if (data.decision === "Possible impersonation") return ["warning", "Possible impersonation",
-    "This looks like " + (names[data.brand] || "a known service") +
-    ", but the address isn’t on its login list. Use a trusted bookmark to sign in."];
-  if (http) return ["warning", "Unencrypted connection",
-    "This page uses HTTP. Avoid entering passwords or payment details."];
-  if (visual.state === "elevated" && data.decision === "No mismatch detected") {
-    return ["warning", "Check before signing in",
-      "The address matches a known " + names[data.brand] +
-      " login, but the layout resembles phishing pages. Use a trusted bookmark to sign in."];
-  }
-  if (visual.state === "elevated" || (visual.state === "review" && data.decision !== "No mismatch detected")) {
-    return ["warning", "Check before signing in",
-      "The layout resembles phishing pages. Check the address or use a trusted bookmark."];
-  }
-  if (data.incomplete) return ["partial", "Scan incomplete", data.incomplete];
-  if (feed.state !== "current") return ["partial", "Limited scan",
-    "The threat list is " + (feed.state === "stale" ? "outdated" : "unavailable") +
-    ". Restart PhishVision to refresh it."];
-  if (visual.state === "not requested") return ["partial", "No threat list match",
-    "Only the domain was checked. This link could still lead to a harmful page."];
-  if (!["below cutoff", "review"].includes(visual.state) || data.decision === "Brand model unavailable") {
-    return ["partial", "Scan incomplete", "A local model couldn’t run. Check the server and try again."];
-  }
-  if (data.decision === "No mismatch detected") return ["clear", "Login address matches",
-    "The address matches a known " + names[data.brand] + " login. This alone can’t guarantee safety."];
-  return ["clear", "No warning signs found",
-    "The domain isn’t on the threat list, and the visible page didn’t trigger a phishing warning."];
+  const {level, title, reason} = data.site;
+  if (data.incomplete && level !== "alert" && level !== "warning")
+    return ["partial", "Scan incomplete", data.incomplete];
+  return [level === "neutral" ? "clear" : level, title, reason];
+}
+
+export function value(signal) {
+  if (signal.score != null) return pct(signal.score);
+  return {"no features":"No usable input", "not requested":"Skipped"}[signal.state] || "Unavailable";
+}
+
+export function observations(b) {
+  if (b.state !== "observed") return "Needs an open tab";
+  const items = [];
+  if (b.insecurePassword) items.push("Unencrypted destination");
+  if (b.externalPassword) items.push("Cross-origin sign-in");
+  if (b.targetChanged) items.push("Destination changed");
+  if (b.latePassword) items.push("Password field added");
+  return items.join(" · ") || (b.seenPassword ? "Password field present" : "No changes flagged");
 }

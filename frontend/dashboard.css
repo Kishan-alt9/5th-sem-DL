@@ -43,14 +43,14 @@ figcaption { padding: 9px 3px 2px; }
 .switch button[aria-pressed=true] { color: var(--text); background: #303237; }
 .switch button:hover { color: var(--accent); }
 .coverage h2 { font-size: 20px; margin-bottom: 9px; }
-.check, .feed, footer { display: flex; gap: 11px; }
+.check, .scopeHint, footer { display: flex; gap: 11px; }
 .check { padding: 16px 0; }
 .check + .check { border-top: 1px solid #2b2e32; }
 .check svg { margin-top: 2px; color: #c1c8ce; }
 .check small { flex: none; margin-left: auto; padding-top: 2px; }
 .check p { margin-top: 3px; }
-.feed, footer, .reportFoot { font-size: 12px; color: var(--muted); align-items: center; gap: 7px; }
-.feed { padding-top: 15px; border-top: 1px solid var(--border); }
+.scopeHint, footer, .reportFoot { font-size: 12px; color: var(--muted); align-items: center; gap: 7px; }
+.scopeHint { padding-top: 15px; border-top: 1px solid var(--border); }
 footer { justify-content: center; margin-top: 18px; }
 .message p { font-size: 14px; max-width: 48ch; }
 .breakdown { margin: 22px 0 13px; border-bottom: 1px solid var(--border); }
@@ -102,3 +102,11 @@ details[open] summary svg:first-child:not(:last-child) { transform: none; }
 .demo [data-state=warning] h2 {color:#f4c37d}
 .demo [data-state=clear] h2 {color:var(--accent)}
 @media(max-width:480px){.demo dl div{display:block}.demo dd{text-align:left}}
+.pageExample { margin-bottom:40px; }
+.pageExample .workspace { margin:20px 0; }
+.pageExample button { display:flex; justify-content:flex-start; width:100%; padding:12px; border:1px solid var(--border); margin-bottom:10px; border-radius:6px; }
+.pageExample button[aria-pressed=true],.pageExample button:hover { border-color:var(--accent); color:var(--accent); }
+.pageExample .fine { margin-top:12px; }
+.headingChoice { display:flex; gap:8px; align-items:center; margin:20px 0 14px; cursor:pointer; }
+.headingChoice input { accent-color:var(--accent); }
+.pageExample .partial { color:var(--muted); }

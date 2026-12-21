@@ -1,5 +1,42 @@
 # PhishVision experiment results
 
+## Browser model, 21 December 2026
+
+The hostname CNN and two page networks feed a final neural network that also
+receives availability and form indicators. Thresholds use a separate set of
+349 development pages. The fitting split includes 1,044 unique page records
+and an extra copy of each with the heading input masked. The two thresholds
+targeted 5% and 1% false alerts on calibration data.
+
+| Cutoff | Phishing detected | Missed | Legitimate pages flagged | Correct negatives |
+| --- | ---: | ---: | ---: | ---: |
+| Review or high, 0.15184 | 1,141 | 72 | 114 | 1,271 |
+| High only, 0.69836 | 915 | 298 | 32 | 1,353 |
+
+At the review setting the network flagged 94.1% of 1,213 phishing pages
+and 8.2% of 1,385 legitimate pages. At the high setting these rates were
+75.4% and 2.3%. See [fusion360.json](results/metrics/fusion360.json).
+
+These are retrospective results on 2,598 Phish360 snapshots. The same benchmark
+has been examined during development. Four records without usable page features
+were excluded. The numbers exclude live events, address rules and optional
+images. The browser can see different page structures from the archived HTML.
+Independent live validation is still needed.
+
+## Expanded brand experiment
+
+The new frozen MobileNetV2 classifier trained on 1,676 named screenshots across
+32 labels. The best validation loss occurred at epoch 21. On the 405 named
+validation targets it accepted 101 and got 95 right. At the 0.93 threshold it
+also made 48 predictions among 993 other validation pages without supported
+target labels. The named Phish-IRIS test has 501 images spanning 14 labels.
+The first guess was right 283 times. After abstention, 102 out of 104 shown
+predictions were correct, with 397 withheld. This measures the new classifier
+alone. It excludes the optional four-way fallback and says nothing about the
+18 classes absent from this external set. See [brands360.json](results/metrics/brands360.json).
+
+## Original four-way experiment
+
 19 December 2026 · Python 3.11.7 · TensorFlow 2.20.0 · CPU · seed 42
 
 **What was measured?** The top visual brand on 213 held-out screenshots and
@@ -150,7 +187,7 @@ lacks paired hosts, so cross-corpus domain separation cannot be confirmed.
 Except for the first row, thresholds allow up to 10% false alarms on
 validation. The stricter 5% validation setting yielded 1,096 detections
 and 92 false alarms for the hybrid on test. Both settings exceeded their
-validation budgets on test. The hybrid is an experimental candidate.
+validation budgets on test. The dashboard uses this hybrid on screenshot submissions.
 The dataset class balance differs from ordinary browsing. This comparison
-excludes the live domain list and brand rules. See comparison360.json
+excludes the independent address and brand rules. See comparison360.json
 for exact metrics. Source: Almakhamreh and Bozkir (2026), [CrossPhire](https://doi.org/10.3390/app16020751).

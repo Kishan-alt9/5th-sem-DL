@@ -1,10 +1,12 @@
 import {useState} from "react";
-import {ChevronDown, RotateCcw, Info, ChartSpline, Fingerprint, Grid2X2} from "lucide-react";
+import {ChevronDown, RotateCcw, Info, ArrowLeftRight, ChartSpline, Fingerprint, Grid2X2} from "lucide-react";
 import {matchesReport, percent, points, review, strict, screening} from "./performance";
 import {names} from "./scan";
 import brand from "../results/metrics/evaluation.json";
 import baseline from "../results/metrics/baseline.json";
 import history from "../results/metrics/history.json";
+import fusion from "../results/metrics/fusion360.json";
+import expanded from "../results/metrics/brands360.json";
 import "./metrics.css";
 
 const fmt = n => n.toLocaleString("en-US");
@@ -87,7 +89,7 @@ function Summary({point}) {
 
 const outcomes = [
   ["Caught", "A phishing example triggered a warning. The model spotted a suspicious layout."],
-  ["Missed", "A phishing example got through. A quiet scan can still miss an attack."],
+  ["Missed", "The model missed a phishing screenshot. A quiet scan can still miss an attack."],
   ["False alarm", "A comparison page triggered a warning. Ordinary login pages can resemble phishing pages."],
   ["No warning", "A comparison page stayed below the warning cutoff. This does not verify the website."]
 ];
@@ -128,7 +130,9 @@ function Technical({index}) {
         ["ROC AUC across all scores", screening.test_results.auc.toFixed(3)]].map(([label,value]) =>
           <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
       <p>{mode==="roc" ? "A curve closer to the top left catches more phishing with fewer false alarms." :
-        "This curve compares how many phishing pages were caught with how often warnings were correct."} The plotted points use steps of 0.1 percentage points.</p>
+        "This curve compares how many phishing pages were caught with how often warnings were correct."} Each point uses a different warning cutoff.</p>
+      <p>Recall asks how many scams triggered a warning. Precision asks how many warnings were right. F1 combines both and drops when either one is low.</p>
+      <p>ROC compares the detection rate with the false alarm rate. AUC measures how well the scores rank a phishing page above a comparison page. A coin flip averages 0.5. Perfect ranking scores 1.</p>
       <p>MobileNetV2 features · {screening.train} training images · {screening.validation} validation images. Both presets use the same test set.</p>
     </div>
   </div>;
@@ -138,7 +142,7 @@ function Brands() {
   const [chosen, choose] = useState(0);
   const row = brand.matrix[chosen];
   return <div className="pvSplit">
-    <div><h3>First choice by brand</h3>
+    <div><h3>First guesses on the four original brands</h3>
       {brand.labels.map((key,i) => {
         const correct = brand.matrix[i][i], total = brand.matrix[i].reduce((a,b)=>a+b,0);
         return <button className="brandLine" key={key} aria-pressed={i===chosen} onClick={() => choose(i)}>
@@ -187,17 +191,17 @@ function Training() {
       <dl><div><dt>Custom CNN</dt><dd>{baseline.correct}/{baseline.n} · {percent(baseline.correct/baseline.n)}</dd></div>
         <div><dt>MobileNetV2</dt><dd>{brand.correct}/{brand.n} · {percent(brand.accuracy)}</dd></div></dl>
       <p>Transfer learning got {brand.correct-baseline.correct} more first guesses right on the same {brand.n} brand examples.</p>
-      <p>The chart shows MobileNetV2 training. The saved checkpoint had the lowest validation loss at epoch {best+1}. Lower loss means smaller prediction errors.</p>
+      <p>One epoch is one pass through the practice images. Training shows how the model did on those images. Validation checks different images. A growing gap can mean the model memorized its practice set.</p>
+      <p>Accuracy counts correct guesses. Loss measures the penalty for mistakes, especially confident ones. We kept epoch {best+1} because its validation loss was lowest.</p>
     </div>
   </div>;
 }
 
-export function Metrics() {
+function EarlierTests() {
   const [index, setIndex] = useState(review);
-  if (!matchesReport) return <main>Saved evaluations disagree. Rebuild the test replay before using these results.</main>;
-  return <main className="performance">
-    <h1>Model performance</h1>
-    <p className="lede">How often did the visual model spot phishing? Explore {fmt(screening.test)} test screenshots from Phish-IRIS (2018).</p>
+  if (!matchesReport) return <p>The older charts are unavailable because their saved totals disagree.</p>;
+  return <details className="baseline"><summary>Earlier visual model and training charts <ChevronDown size={16}/></summary>
+    <p className="lede">This older test used {fmt(screening.test)} screenshots from Phish-IRIS (2018). It judged the picture alone. The slider changes which scores count as warnings in this old test.</p>
     <div className="simulator">
       <Simulator index={index} setIndex={setIndex}/>
       <Summary point={points[index]}/>
@@ -211,5 +215,69 @@ export function Metrics() {
         [ChartSpline, "Brand model training and comparison", <Training/>]].map(([Icon,title,body])=>
         <details key={title}><summary><Icon size={17}/>{title}<ChevronDown size={16}/></summary>{body}</details>)}
     </div>
+    </details>;
+}
+
+function Hundred({title, count, total, label, remainder, tone}) {
+  const rounded = Math.round(count * 100 / total);
+  return <section className={"hundred " + tone}>
+    <h2>{title}</h2>
+    <p className="bigCount"><strong>{rounded}</strong> <span>out of 100</span> {label}</p>
+    <div className="pageGrid" aria-hidden="true">
+      {Array.from({length:100}, (_,i) => <i key={i} className={i < rounded ? "marked" : ""}/>)}
+    </div>
+    <p className="countLine"><b>{fmt(count)}</b> of {fmt(total)} {label}. <b>{fmt(total-count)}</b> {remainder}.</p>
+  </section>;
+}
+
+const extraScams = fusion.review.test.tp - fusion.strong.test.tp;
+const extraAlarms = fusion.review.test.fp - fusion.strong.test.fp;
+const testedBrands = Object.values(expanded.by_brand).filter(row => row.total > 0).length;
+
+function BrowserTest() {
+  const [highOnly, setHighOnly] = useState(false);
+  const {test:t, cutoff} = highOnly ? fusion.strong : fusion.review;
+  return <>
+    <h1>How often did PhishVision spot a scam?</h1>
+    <p className="lede">We tested the browser model on {fmt(fusion.test)} saved pages. Phishing pages try to trick people into sharing passwords or other private details.</p>
+    <div className="compareRow">
+      <div className="switch" role="group" aria-label="Which warnings count in this example?">
+        <button aria-pressed={!highOnly} onClick={() => setHighOnly(false)}>All warnings</button>
+        <button aria-pressed={highOnly} onClick={() => setHighOnly(true)}>High risk only</button>
+      </div>
+      <span>Compare the same test pages. Your browser settings stay the same.</span>
+    </div>
+    <div className="liveMetrics" aria-live="polite" aria-atomic="true">
+      <Hundred title="Phishing pages" count={t.tp} total={t.tp+t.fn}
+        label="were caught" remainder="slipped through" tone="caught"/>
+      <Hundred title="Genuine pages" count={t.fp} total={t.fp+t.tn}
+        label="got a false alarm" remainder="got no warning" tone="mistakes"/>
+      <div className="trade"><ArrowLeftRight size={19} aria-hidden="true"/>
+        <p>{highOnly ? <>Counting only high-risk warnings avoided <b>{extraAlarms} false alarms</b> but missed <b>{extraScams} more phishing pages</b>.</> :
+          <>Including suspicious warnings caught <b>{extraScams} more phishing pages</b> and caused <b>{extraAlarms} more false alarms</b> than counting high risk alone.</>}</p>
+      </div>
+    </div>
+    <p className="gridNote">Each square represents one page in a group of 100. The colored squares show warnings, rounded to the nearest page.</p>
+    <details className="baseline"><summary>How many warnings were right?<ChevronDown size={16}/></summary>
+      <p className="lede">Of {fmt(t.tp+t.fp)} warnings, <b>{fmt(t.tp)} were correct ({percent(t.precision)})</b> and {t.fp} were false alarms. This share depends on how common scams are in the test.</p>
+      <p className="lede">That answers a different question from the catch rate. Of {fmt(t.tp+t.fn)} phishing pages, {percent(t.recall)} triggered a warning. Of {fmt(t.fp+t.tn)} genuine pages, {percent(t.false_alarm_rate)} triggered one by mistake.</p>
+    </details>
+    <details className="baseline"><summary>What did the test measure?<ChevronDown size={16}/></summary>
+      <p className="lede">The model scored each page using its web address, page structure, headings and sign-in forms. All warnings include suspicious and high-risk scores. High risk only counts the strongest signals.</p>
+      <p className="lede">The selected view counts scores of about <b>{percent(cutoff)} or higher</b>. That number is the point where a warning starts. It does not tell you the odds that a page is dangerous.</p>
+      <p className="lede">The Phish360 archive uses test domains kept separate from training. We reviewed these results during development. This test excludes live form changes, extra address checks and screenshots. Even a page with no warning can be harmful.</p>
+    </details>
+  </>;
+}
+
+export function Metrics() {
+  return <main className="performance">
+    <BrowserTest/>
+    <details className="baseline"><summary>Can it recognize a brand from a screenshot?<ChevronDown size={16}/></summary>
+      <p className="lede">A scam can copy a familiar logo. Naming the brand and detecting a scam are separate tasks.</p>
+      <p className="lede">The newer image model can name {expanded.labels.length} brands. This test covered {testedBrands} of them. On {expanded.test.known} screenshots, it gave a name {expanded.test.shown} times and held back {expanded.test.known - expanded.test.shown} times. Of the names it gave, <b>{expanded.test.correct} were right</b> and {expanded.test.shown - expanded.test.correct} were wrong.</p>
+      <p className="lede">This test used only the newer image model. The original four-brand model can still help with uncertain guesses in the app.</p>
+    </details>
+    <EarlierTests/>
   </main>;
 }

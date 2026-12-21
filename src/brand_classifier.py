@@ -50,3 +50,23 @@ def predict(image, classifier):
     model, labels, threshold = classifier
     batch = model_input(resize(image)[None])
     return interpret(model(batch, training=False).numpy()[0], labels, threshold)
+
+
+def identify(image, expanded, classifier):
+    """Use the expanded classifier first and allow a corroborated specialist fallback."""
+    try:
+        model = expanded()
+        result = predict(image, model)
+    except Exception:
+        model = classifier()
+        return predict(image, model), model
+    if not result.brand:
+        # A specialist can support an uncertain top-two result, never overrule an accepted one.
+        try:
+            old = classifier()
+            backup = predict(image, old)
+            if backup.brand and backup.brand in [label for label, _ in result.candidates[:2]]:
+                return backup, old
+        except Exception:
+            pass
+    return result, model

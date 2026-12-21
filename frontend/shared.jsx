@@ -1,5 +1,5 @@
 import {CircleCheck, CircleAlert, CircleX, Info, LoaderCircle, ChevronDown} from "lucide-react";
-import {describe, names} from "./scan";
+import {describe, names, observations, pct, value} from "./scan";
 import "./shared.css";
 
 export function Logo() {
@@ -14,32 +14,41 @@ export function Logo() {
 }
 
 const icons = {alert: CircleX, warning: CircleAlert, clear: CircleCheck, partial: Info, busy: LoaderCircle};
-const layouts = {"below cutoff": "No warning", review: "Worth checking", elevated: "Phishing patterns",
-  unavailable: "Unavailable", "not requested": "Skipped"};
-
-function Evidence({data}) {
-  const {feed, visual, http} = data.site;
-  const list = feed.state === "unavailable" ? "Unavailable" :
-    (feed.matched ? "Listed" : "No match") + (feed.state === "stale" ? " · Outdated" : "");
-  const brand = names[data.brand];
-  return <details>
-    <summary>Scan details <ChevronDown size={15}/></summary>
-    <dl>
-      <div><dt>Threat list</dt><dd>{list}</dd></div>
-      <div><dt>Page layout</dt><dd>{layouts[visual.state] || "Unavailable"}</dd></div>
-      <div><dt>Protocol</dt><dd>{http ? "HTTP · Unencrypted" : "HTTPS"}</dd></div>
-      {data.decision === "Brand model unavailable" && <div><dt>Login check</dt><dd>Unavailable</dd></div>}
-      {brand && <div><dt>Resembles</dt><dd>{brand}</dd></div>}
-      {brand && data.expected?.length > 0 && <div><dt>Login addresses</dt><dd>{data.expected.join(", ")}</dd></div>}
-    </dl>
-    <p className="note">{feed.age_hours != null && <>HaGeZi TIF Mini · {feed.age_hours} h old. </>}
-      Checks can miss new threats. Files and scripts aren’t scanned.</p>
-  </details>;
+export function Evidence({data, compact = false}) {
+  const {address, dom, text, behavior, combined, visual, http, domain} = data.site;
+  const page = behavior.state === "observed";
+  const scores = page && <div className="signals">
+      <dl>
+        <div><dt>URL · 1D CNN</dt><dd>{value(address)}</dd></div>
+        <div><dt>DOM · Neural network</dt><dd>{value(dom)}</dd></div>
+        <div><dt>Content · Heading NLP</dt><dd>{text.state === "no features" ? "No usable headings" : value(text)}</dd></div>
+        <div><dt>Behavior</dt><dd>{observations(behavior)}</dd></div>
+        <div className="combined"><dt>Final neural score</dt><dd>{combined.learned != null ? pct(combined.learned) : "Unavailable"}</dd></div>
+      </dl>
+      {combined.learned != null && <p className="note">Review at {pct(combined.advisory)} · High at {pct(combined.threshold)}. Events can raise the verdict.</p>}
+    </div>;
+  return <>
+    {!compact && scores}
+    {data.incomplete && <p className="partial">{data.incomplete}</p>}
+    {data.brand && <p className="partial">Visual match · {names[data.brand] || data.brand}</p>}
+    <details>
+      <summary>{compact ? "Technical details" : "Scan details"} <ChevronDown size={15}/></summary>
+      {compact && scores}
+      <dl>
+        <div><dt>Domain ending</dt><dd>{domain}</dd></div>
+        <div><dt>Protocol</dt><dd>{http ? "HTTP" : "HTTPS"}</dd></div>
+        {!page && <div><dt>Hostname CNN</dt><dd>{value(address)}</dd></div>}
+        {visual.state !== "not requested" && <div><dt>Page layout</dt><dd>{value(visual)}</dd></div>}
+        {data.decision && <div><dt>Brand check</dt><dd>{data.decision}</dd></div>}
+      </dl>
+      <p className="note">Scores are model outputs. They cannot establish safety. Only the hostname is analyzed from the URL.</p>
+    </details>
+  </>;
 }
 
-export function Result({scan, children}) {
+export function Result({scan, children, explain = describe}) {
   const {data, busy, error, host} = scan;
-  const [state, title, reason] = data ? describe(data) :
+  const [state, title, reason] = data ? explain(data) :
     busy ? ["busy", busy, ""] : ["partial", "Scan incomplete", error];
   const Icon = icons[state];
   return <section className="result" data-state={state}>

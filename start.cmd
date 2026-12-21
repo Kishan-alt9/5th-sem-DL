@@ -12,7 +12,6 @@ if not exist "frontend\node_modules\esbuild" (
 )
 call npm.cmd --prefix frontend run build
 if errorlevel 1 goto builderror
-if not defined PHISHVISION_OFFLINE start "PhishVision list refresh" /b "%PY%" -m training.update_threats
 echo React dashboard: http://127.0.0.1:8000/
 "%PY%" -m uvicorn src.api:app --host 127.0.0.1 --port 8000 --no-access-log
 if errorlevel 1 pause

@@ -80,6 +80,28 @@ npm.cmd --prefix frontend run build
 The visual checkpoint is a classifier head requiring the frozen backbone
 from the original screen.keras. The hostname checkpoint takes 253 ASCII
 byte values with zero padding on the left. The hybrid averages both scores.
-These experimental checkpoints live in models/phish360. The local scanner
-still uses the existing visual detector. Only aggregate comparison results
-are included in the dashboard.
+The paired dashboard uses this hybrid. The extension uses the page model below.
+
+## Browser and expanded brand models
+
+```powershell
+.\.venv\Scripts\python.exe -B -m training.page360
+.\.venv\Scripts\python.exe -B -m training.fusion360
+.\.venv\Scripts\python.exe -B -m training.brands360
+npm.cmd --prefix frontend run build
+```
+
+The first command needs the publisher password for the archived HTML.
+Use `--reuse` only if the matching page feature cache is already present.
+The parser reads inert tags and headings without executing pages. The fusion
+trainer freezes the existing branch models and partitions the 1,393 usable
+development pages by domain into 1,044 fitting and 349 calibration pages.
+The base models previously used this development pool for model selection.
+The official test contains 2,598 usable browser examples. Dynamic behavior
+rules have only been exercised on local fixtures.
+
+The visual classifier uses audited training folder labels, merging Office and
+Outlook under Microsoft. Classes need at least 15 training examples. The
+official test side supplies binary labels only, so brand recognition is checked
+separately on the named Phish-IRIS test arrays. The 32-way classifier and
+fusion model have independent targets and evaluation files.

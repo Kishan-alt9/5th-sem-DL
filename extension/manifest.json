@@ -1,16 +1,18 @@
 {
   "manifest_version": 3,
   "name": "PhishVision",
-  "version": "2.1.0",
-  "description": "Check domains locally against a threat list and screen visible pages for phishing patterns.",
-  "permissions": [
-    "activeTab"
-  ],
-  "host_permissions": [
-    "http://127.0.0.1/*"
-  ],
+  "version": "3.1.0",
+  "description": "Analyze the hostname, page structure, headings and sign-in behavior with local models. Check for common tracking services and risky ad links.",
+  "permissions": ["activeTab", "scripting"],
+  "host_permissions": ["http://127.0.0.1/*"],
+  "background": {"service_worker": "dist/worker.js"},
+  "content_scripts": [{
+    "matches": ["http://*/*", "https://*/*"],
+    "js": ["dist/content.js"],
+    "run_at": "document_start"
+  }],
   "action": {
     "default_popup": "popup.html",
-    "default_title": "PhishVision - Scan this page"
+    "default_title": "PhishVision - Inspect this page"
   }
 }

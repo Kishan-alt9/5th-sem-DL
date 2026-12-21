@@ -2,29 +2,17 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {describe, parseAddress} from "./scan.js";
 
-test("a rejected brand guess on a general website never becomes a verdict", () => {
-  // Replay the fields visible in the reported popup. No new inference or live request.
-  const scan = {
-    hostname: "www.youtube.com",
-    brand: null,
-    candidates: [["paypal", 0.6888], ["yahoo", 0.198], ["microsoft", 0.1036]],
-    site: {feed: {state: "current", matched: false}, visual: {state: "below cutoff", score: 0.0113}}
-  };
+test("a rejected visual guess cannot drive the result", () => {
+  const scan = {brand:null, candidates:[["paypal",.68]],
+    site:{level:"neutral",title:"Low risk signals",reason:"Below the review cutoff."}};
   const [state, title, explanation] = describe(scan);
   assert.equal(state, "clear");
-  assert.equal(title, "No warning signs found");
+  assert.equal(title, "Low risk signals");
   assert.doesNotMatch(explanation, /PayPal|Yahoo|Microsoft|safe|%/);
-  scan.site.feed.state = "stale";
+  scan.incomplete = "Unable to read the active tab.";
   assert.equal(describe(scan)[0], "partial");
-  scan.site.feed.matched = true;
+  scan.site.level = "alert";
   assert.equal(describe(scan)[0], "alert");
-});
-
-test("a domain-only check never claims a clear visual result", () => {
-  const site = {feed: {state: "current"}, visual: {state: "not requested"}};
-  assert.equal(describe({site})[0], "partial");
-  site.visual.state = "unavailable";
-  assert.equal(describe({site})[0], "partial");
 });
 
 test("addresses use browser parsing and reject credentials and non-web protocols", () => {
@@ -35,10 +23,11 @@ test("addresses use browser parsing and reject credentials and non-web protocols
   }
 });
 
-test("a reviewed login with an elevated layout explains both signals", () => {
-  const [state, , detail] = describe({brand: "paypal", decision: "No mismatch detected",
-    site: {feed: {state: "current"}, visual: {state: "elevated"}}});
-  assert.equal(state, "warning");
-  assert.match(detail, /PayPal/);
-  assert.match(detail, /layout resembles phishing/);
+test("a failed optional capture does not suppress browser warnings", () => {
+  const site = {level:"warning", title:"Misleading address", reason:"Check the true domain."};
+  assert.deepEqual(describe({site,incomplete:"No screenshot"}), ["warning", site.title, site.reason]);
+});
+
+test("a domain-only result remains partial", () => {
+  assert.equal(describe({site:{level:"partial",title:"Address only"}})[0], "partial");
 });

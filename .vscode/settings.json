@@ -15,16 +15,11 @@
     "**/__init__.py": true,
     "models/rollback-*.zip": true,
     "models/candidate": true,
-    "models/phish360": true,
-    "models/page360.json": true,
     "data/raw": true,
     "data/processed/phish360": true,
     "data/processed/mistakes.png": true,
-    "results/metrics/comparison360.json": true,
-    "results/metrics/page360.json": true,
     "app.py": true,
-    "tests/test_app.py": true,
-    "src/page_models.py": true
+    "tests/test_app.py": true
   },
   "explorer.fileNesting.enabled": true,
   "explorer.fileNesting.expand": false,
