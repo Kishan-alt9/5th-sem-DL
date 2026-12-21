@@ -1,0 +1,138 @@
+{
+  "review": {
+    "tp": 1141,
+    "fn": 72,
+    "fp": 114,
+    "tn": 1271
+  },
+  "strong": {
+    "tp": 915,
+    "fn": 298,
+    "fp": 32,
+    "tn": 1353
+  },
+  "domains": 2164,
+  "slices": {
+    "heading_0": {
+      "tp": 437,
+      "fn": 2,
+      "fp": 48,
+      "tn": 71
+    },
+    "heading_1": {
+      "tp": 704,
+      "fn": 70,
+      "fp": 66,
+      "tn": 1200
+    },
+    "password_0": {
+      "tp": 381,
+      "fn": 57,
+      "fp": 79,
+      "tn": 1218
+    },
+    "password_1": {
+      "tp": 760,
+      "fn": 15,
+      "fp": 35,
+      "tn": 53
+    },
+    "hidden_form_0": {
+      "tp": 514,
+      "fn": 30,
+      "fp": 66,
+      "tn": 669
+    },
+    "hidden_form_1": {
+      "tp": 627,
+      "fn": 42,
+      "fp": 48,
+      "tn": 602
+    },
+    "embedded_form_0": {
+      "tp": 893,
+      "fn": 41,
+      "fp": 79,
+      "tn": 558
+    },
+    "embedded_form_1": {
+      "tp": 248,
+      "fn": 31,
+      "fp": 35,
+      "tn": 713
+    },
+    "hostname_score_ge_half_0": {
+      "tp": 232,
+      "fn": 39,
+      "fp": 50,
+      "tn": 952
+    },
+    "hostname_score_ge_half_1": {
+      "tp": 909,
+      "fn": 33,
+      "fp": 64,
+      "tn": 319
+    },
+    "dom_score_ge_half_0": {
+      "tp": 199,
+      "fn": 66,
+      "fp": 54,
+      "tn": 1256
+    },
+    "dom_score_ge_half_1": {
+      "tp": 942,
+      "fn": 6,
+      "fp": 60,
+      "tn": 15
+    },
+    "heading_0_password_0": {
+      "tp": 157,
+      "fn": 1,
+      "fp": 34,
+      "tn": 71
+    },
+    "heading_0_password_1": {
+      "tp": 280,
+      "fn": 1,
+      "fp": 14,
+      "tn": 0
+    },
+    "heading_1_password_0": {
+      "tp": 224,
+      "fn": 56,
+      "fp": 45,
+      "tn": 1147
+    },
+    "heading_1_password_1": {
+      "tp": 480,
+      "fn": 14,
+      "fp": 21,
+      "tn": 53
+    }
+  },
+  "misses": {
+    "domains": 71,
+    "largest_domain": 2,
+    "within_005": 12
+  },
+  "false_alarms": {
+    "domains": 100,
+    "largest_domain": 5,
+    "within_005": 15
+  },
+  "without_heading": {
+    "misses_fixed": 29,
+    "new_misses": 12,
+    "false_alarms_fixed": 17,
+    "new_false_alarms": 163
+  },
+  "source": {
+    "official_test": 2771,
+    "excluded": 80,
+    "similar": 89,
+    "before_page_filter": 2602,
+    "missing_page": 4,
+    "evaluated": 2598,
+    "development_removed": 581
+  }
+}

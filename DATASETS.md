@@ -1,9 +1,40 @@
 # What to test next
 
-The current dashboard uses the 2018 [Phish-IRIS archive](https://doi.org/10.17632/tk4fkswtj5.1).
+The historical visual benchmark uses the 2018 [Phish-IRIS archive](https://doi.org/10.17632/tk4fkswtj5.1).
 Its comparison pages were collected at random. A detector can learn to flag
 login layouts even when the site is genuine. Our next evaluation should
 include real sign-in pages as well as ordinary homepages.
+
+## Phase 3.0 browser model audit
+
+Run `python -m training.audit360` with the local feature caches and frozen
+models. It verifies both operating points against the saved counts and writes
+only aggregates to `results/metrics/audit360.json`. The test labels come from
+the archive. No site is visited. These numbers exclude live rules, protection
+lists, screenshot predictions and changes after the initial page capture.
+
+Of 2,771 official test records, 80 failed initial screening, 89 were visually
+similar to earlier captures and 4 lacked usable page signals. The remaining
+2,598 pages span 2,164 domain groups. The split removed 581 development
+records sharing domains with test pages. Review or higher caught 1,141 of
+1,213 phishing pages, including 915 high risk. It warned on 114 of 1,385
+legitimate pages, including 32 high risk.
+
+| Usable heading features | Password input | Misses / phishing pages | False alarms / legitimate pages |
+| --- | --- | --- | --- |
+| No | No | 1 / 158 | 34 / 105 |
+| No | Yes | 1 / 281 | 14 / 14 |
+| Yes | No | 56 / 280 | 45 / 1,192 |
+| Yes | Yes | 14 / 494 | 21 / 74 |
+
+These are associations in one archive. Missing heading features can also mean
+unsupported text. The 14-page group is small. Simulating missing headings on
+every page moved misses from 72 to 55 and false alarms from 114 to 260.
+
+For Phase 3.1 prioritize verified legitimate login pages with little usable
+heading text and phishing examples without password fields. Use development
+data for all tuning. Since these test slices informed the plan, reserve a new
+independent set for the final comparison.
 
 ## Shortlist
 
@@ -13,7 +44,7 @@ include real sign-in pages as well as ordinary homepages.
 | [Phishing and Legitimate Websites Dataset v2](https://zenodo.org/records/23477065) | Potential larger benchmark. Its 2026 listing describes 60,000 URL records, screenshots and URL features. | Verify the count of usable screenshot pairs, actual capture dates and license. The URL count alone cannot establish screenshot coverage. Check whether legitimate examples include logins. |
 | [Phishpedia](https://github.com/lindsey98/Phishpedia) · [independent evaluation](https://www.mdpi.com/2076-3417/16/2/640) | Alternative external benchmark for visual brand recognition and phishing classification. | Check availability, class mapping and duplication with other corpora. Avoid relying on homepages alone as negative examples. |
 
-This shortlist is based on published descriptions. Phish360 has since been downloaded. The dashboard still shows Phish-IRIS results.
+This shortlist is based on published descriptions. Phish360 has since been downloaded. The main browser benchmark uses Phish360. Phish-IRIS results remain available separately.
 
 ## First evaluation before retraining
 
