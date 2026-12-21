@@ -159,6 +159,64 @@ This was a compatibility check on the original 349 calibration examples,
 not an independent evaluation. Keep the installed branch and thresholds.
 Retrain fusion with out-of-sample scores before considering deployment.
 
+## Phase 3.3 content comparison
+
+With the verified local Phase 3.1 training archive and caches, run
+
+```text
+python -m training.content33
+python -m training.phase33
+python -m training.export33
+```
+
+This is a development experiment on the PhreshPhish training subset only.
+The old Phish360 heading cache cannot recover word order. Of 2,184 new
+training examples, 15 matched multiple source rows and were excluded.
+The remaining 2,169 examples span 2,037 domain groups and include 394
+phishing pages and 1,775 legitimate pages. Neither test archive was scored.
+
+Titles, headings, buttons, labels and paragraphs supply up to 96 ordered
+word hashes. This avoids executing HTML and collecting input values.
+The parser ignores common hidden and editable elements but cannot see CSS
+or rendered changes. Tokens can collide and hashes can be guessed. Keep
+the cache and fitted weights local. Expanded copy covered 2,164 pages
+compared with 1,862 for the original heading extractor.
+
+Five folds group domains and exact nonempty token sequences together.
+On each rotation three folds train the new text branch, one fits a logistic
+combiner and selects a review cutoff targeting 5% false alarms, and one
+measures performance. Each page is evaluated once. The existing hostname,
+DOM and heading branches were frozen. Structure includes form indicators.
+Each neural text candidate used six epochs. The small two-head Transformer
+was trained from scratch. Results do not describe pretrained language models.
+
+| Signals | Phishing caught / 394 | False alarms / 1,775 |
+| --- | ---: | ---: |
+| Hostname | 132 | 94 |
+| Structure and forms | 136 | 96 |
+| Hostname and structure | 198 | 98 |
+| Both plus existing headings | 202 | 102 |
+| Word and word-pair TF-IDF with logistic regression alone | 243 | 85 |
+| Hostname and TF-IDF | 273 | 89 |
+| Hostname, structure and TF-IDF | 284 | 93 |
+| Hostname, structure and text CNN | 201 | 99 |
+| Hostname, structure and Transformer | 267 | 87 |
+| Hostname and Transformer | 260 | 64 |
+
+See results/metrics/phase33.json for all variants. The lowest-complexity
+candidate worth comparing further uses hostname and TF-IDF. The three-input
+version adds 11 detections at a cost of four extra false alarms. The separate
+installed fusion replay at its existing review cutoff caught 313 with 307
+false alarms. Masking its heading input caught 338 with 439 false alarms.
+These operating points differ from the recalibrated comparison. No evidence
+here establishes that the new models understand urgency or intent.
+
+The optional export fits the linear branch on all usable training text
+after evaluation. It checks prediction agreement with scikit-learn and saves
+models/phase33/linear.json locally. Do not train fusion on in-sample scores
+from this export. Use predictions from held-out folds. Browser parity,
+calibration and final independent testing remain before deployment.
+
 ## Shortlist
 
 | Source | Best use | What to check before adoption |

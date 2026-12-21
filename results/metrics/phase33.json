@@ -1,0 +1,116 @@
+{
+  "rows": 2169,
+  "phishing": 394,
+  "domains": 2037,
+  "headings": 1862,
+  "content": 2164,
+  "comparison": {
+    "address_only": {
+      "caught": 132,
+      "missed": 262,
+      "false_alarms": 94,
+      "recall": 0.3350253807106599,
+      "false_alarm_rate": 0.05295774647887324
+    },
+    "structure_and_forms": {
+      "caught": 136,
+      "missed": 258,
+      "false_alarms": 96,
+      "recall": 0.34517766497461927,
+      "false_alarm_rate": 0.054084507042253524
+    },
+    "no_text": {
+      "caught": 198,
+      "missed": 196,
+      "false_alarms": 98,
+      "recall": 0.5025380710659898,
+      "false_alarm_rate": 0.0552112676056338
+    },
+    "existing_headings": {
+      "caught": 202,
+      "missed": 192,
+      "false_alarms": 102,
+      "recall": 0.5126903553299492,
+      "false_alarm_rate": 0.05746478873239436
+    },
+    "linear": {
+      "caught": 284,
+      "missed": 110,
+      "false_alarms": 93,
+      "recall": 0.7208121827411168,
+      "false_alarm_rate": 0.0523943661971831
+    },
+    "linear_only": {
+      "caught": 243,
+      "missed": 151,
+      "false_alarms": 85,
+      "recall": 0.616751269035533,
+      "false_alarm_rate": 0.04788732394366197
+    },
+    "linear_address": {
+      "caught": 273,
+      "missed": 121,
+      "false_alarms": 89,
+      "recall": 0.6928934010152284,
+      "false_alarm_rate": 0.05014084507042253
+    },
+    "linear_structure": {
+      "caught": 262,
+      "missed": 132,
+      "false_alarms": 92,
+      "recall": 0.6649746192893401,
+      "false_alarm_rate": 0.051830985915492955
+    },
+    "cnn": {
+      "caught": 201,
+      "missed": 193,
+      "false_alarms": 99,
+      "recall": 0.5101522842639594,
+      "false_alarm_rate": 0.05577464788732395
+    },
+    "transformer": {
+      "caught": 267,
+      "missed": 127,
+      "false_alarms": 87,
+      "recall": 0.6776649746192893,
+      "false_alarm_rate": 0.049014084507042255
+    },
+    "transformer_only": {
+      "caught": 231,
+      "missed": 163,
+      "false_alarms": 76,
+      "recall": 0.5862944162436549,
+      "false_alarm_rate": 0.0428169014084507
+    },
+    "transformer_address": {
+      "caught": 260,
+      "missed": 134,
+      "false_alarms": 64,
+      "recall": 0.6598984771573604,
+      "false_alarm_rate": 0.036056338028169016
+    },
+    "transformer_structure": {
+      "caught": 249,
+      "missed": 145,
+      "false_alarms": 93,
+      "recall": 0.631979695431472,
+      "false_alarm_rate": 0.0523943661971831
+    }
+  },
+  "fixed_fusion": {
+    "installed": {
+      "caught": 313,
+      "missed": 81,
+      "false_alarms": 307,
+      "recall": 0.7944162436548223,
+      "false_alarm_rate": 0.17295774647887324
+    },
+    "masked_headings": {
+      "caught": 338,
+      "missed": 56,
+      "false_alarms": 439,
+      "recall": 0.8578680203045685,
+      "false_alarm_rate": 0.24732394366197183
+    }
+  }
+}
