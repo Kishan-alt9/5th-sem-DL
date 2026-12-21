@@ -1,3 +1,5 @@
+import {feeds} from "./reputation.mjs";
+import {trusted} from "./activity.js";
 import {useEffect, useState} from "react";
 import {createRoot} from "react-dom/client";
 import {ArrowLeft, ChevronDown, Eye, Megaphone, Link2, LockKeyhole, RefreshCw} from "lucide-react";
@@ -46,6 +48,51 @@ function Privacy({report}) {
   </div>;
 }
 
+function Protection({data}) {
+  const [info,setInfo]=useState(null);
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState("");
+  async function load(type,host) {
+    setBusy(true);
+    setError("");
+    try {
+      if(type && !(await chrome.runtime.sendMessage({type,host}))?.ok) throw Error();
+      const state=await chrome.storage.local.get(feeds.map(f=>"feed-"+f.key));
+      setInfo({state,list:await trusted()});
+    } catch {setError("Could not read or change protection. Try again.");}
+    finally {setBusy(false);}
+  }
+  useEffect(()=>{load();},[]);
+  const total=data?.blocks?.reduce((n,f)=>n+f.count,0);
+  const stale=info && feeds.some(f=>{
+    const item=info.state["feed-"+f.key];
+    return !item?.updated || item.failed || Date.now()-item.updated>86400000;
+  });
+  const allowed=info?.list.some(r=>r.host===data?.hostname);
+  return <details className="protection">
+    <summary>Protection <span>{allowed ? "Trusted host" : stale ? "Check updates" :
+      total==null ? "Lists & exceptions" : total+" script"+(total===1?"":"s")+" blocked"}</span><ChevronDown size={15}/></summary>
+    {data && <><h3>On this page</h3>
+      {total==null ? <p>Block counts unavailable. Refresh the page and rescan.</p> :
+        total===0 ? <p>No script requests blocked by PhishVision.</p> :
+        data.blocks.filter(f=>f.count).map(f=><p key={f.key}><b>{f.count} blocked</b> from domains reported for {f.key} by {f.name}.
+          {f.hosts.length>0 && <span className="sources">{f.hosts.join(", ")}</span>}</p>)}
+      <p>Counts cover script requests since this page opened. Possible trackers and ads are reported separately.</p></>}
+    <h3>Threat lists</h3>
+    {info && feeds.map(f=>{
+      const item=info.state["feed-"+f.key];
+      return <p key={f.key}><b>{f.name}</b><br/>
+        {item?.updated ? item.count.toLocaleString()+" domains downloaded "+new Date(item.updated).toLocaleString() : "No list loaded yet."}
+        {item?.failed ? " Update failed." : item?.updated && Date.now()-item.updated>86400000 ? " Update overdue." : ""}</p>;
+    })}
+    <button disabled={busy} onClick={()=>load("refresh")}>{busy?"Checking...":"Update lists"}</button>
+    <h3>Trusted hosts</h3>
+    {info?.list.length ? info.list.map(r=><p key={r.id}>{r.host} <button disabled={busy} onClick={()=>load("revoke",r.host)}>Remove</button></p>) : <p>No saved exceptions.</p>}
+    <p>No reports are sent to us. Only the list downloads need internet access for these checks.</p>
+    {error && <p role="alert">{error}</p>}
+  </details>;
+}
+
 function Popup() {
   const [link, setLink] = useState(false);
   const [scan, setScan] = useState({busy: "Checking domain…"});
@@ -85,10 +132,12 @@ function Popup() {
     </form>}
     {scan && <Result scan={scan} explain={explain}>
       {scan.data && <>
+        {!link && chrome.declarativeNetRequest && <Protection data={scan.data}/>}
         {!link && <Privacy report={scan.data.privacy}/>}
         <Evidence data={scan.data} compact/>
       </>}
     </Result>}
+    {!link && scan?.error && chrome.declarativeNetRequest && <Protection/>}
     {!link && scan?.data && <div className="visualOpt">
       <button disabled={busy} onClick={() => run(null, true)}>Analyze visible screenshot</button>
       <small>Requires start.cmd. Hide personal details first.</small>

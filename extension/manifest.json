@@ -9,7 +9,8 @@
     "storage",
     "alarms",
     "declarativeNetRequest",
-    "webNavigation"
+    "webNavigation",
+    "declarativeNetRequestFeedback"
   ],
   "host_permissions": [
     "http://*/*",

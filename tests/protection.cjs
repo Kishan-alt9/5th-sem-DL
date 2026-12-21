@@ -20,11 +20,6 @@ async function main() {
   await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
   const url=(h,p)=>"http://"+h+".example.org:"+server.address().port+p;
   fs.cpSync("extension",ext,{recursive:true});
-  // The test opens the popup programmatically without an activeTab user gesture.
-  const manifestFile=path.join(ext,"manifest.json");
-  const manifest=JSON.parse(fs.readFileSync(manifestFile));
-  manifest.permissions.push("declarativeNetRequestFeedback");
-  fs.writeFileSync(manifestFile,JSON.stringify(manifest));
   const workerFile=path.join(ext,"dist/worker.js");
   fs.writeFileSync(workerFile,String.raw`
 globalThis.fetch=async url=>{
@@ -89,6 +84,20 @@ globalThis.fetch=async url=>{
     return (await chrome.declarativeNetRequest.getMatchedRules({tabId:tab.id})).rulesMatchedInfo.map(m=>m.rule.ruleId);
   });
   assert.ok(matched.includes(20001));
+  const active=await worker.evaluate(async()=> (await chrome.tabs.query({active:true,currentWindow:true}))[0].id);
+  const popup=await ctx.newPage();
+  await popup.addInitScript(id=>{chrome.tabs.query=async()=>[await chrome.tabs.get(id)];},active);
+  await popup.goto("chrome-extension://"+base+"/popup.html");
+  await popup.locator(".protection summary").click();
+  await popup.getByText("Remove",{exact:true}).click();
+  await popup.getByText("No saved exceptions.").waitFor();
+  const details=await popup.locator(".protection").innerText();
+  assert.match(details,/1 script blocked/);
+  assert.match(details,/mal0.example.org/);
+  assert.doesNotMatch(details,/test.js/);
+  await popup.close();
+  await block(dest,/steal/);
+  console.log("Popup stats, script host and trust removal passed");
   console.log("Script blocked before request and browser match recorded");
   await page.goto(url("clear","/login"));
   await page.locator("#host").waitFor();

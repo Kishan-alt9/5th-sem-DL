@@ -30,3 +30,13 @@ form + .result { border-top: 1px solid var(--border); }
 .adAdvice { font-size:13px; padding:0 18px 12px; }
 details .signals { padding:0; }
 .result > .partial { padding-top:8px; }
+
+.protection { overflow-wrap:anywhere; }
+.protection summary { align-items:center; gap:8px; font-size:14px; }
+.protection summary span { margin-left:auto; color:#c5cbd1; font-size:13px; }
+.protection h3 { margin:10px 0 5px; font-size:14px; }
+.protection p { color:#c5cbd1; margin-bottom:9px; }
+.protection button { color:var(--accent); padding:3px 0; }
+.sources { display:block; margin-top:5px; color:var(--text); }
+.message { padding:14px 18px; }
+summary { padding:10px 0; }

@@ -1,3 +1,4 @@
+import {activity} from "./activity.js";
 import {inspect} from "./scan.js";
 import {request} from "../frontend/scan.js";
 
@@ -52,6 +53,7 @@ export async function scanTab(update, includeImage = false) {
   await unchanged();
   if (!page) incomplete = "Chrome did not return a page summary. Refresh this tab and rescan. If it persists, check PhishVision’s site access.";
   const privacy = page ? await chrome.tabs.sendMessage(first.id, {type:"pv-privacy"}, {frameId:0}).catch(() => null) : null;
+  const blocks = await activity(first.id,privacy?.since);
   await unchanged();
-  return {...result, incomplete, privacy};
+  return {...result, incomplete, privacy, blocks};
 }

@@ -1,16 +1,10 @@
+import {ruleIds,trusted,feedForScript} from "./activity.js";
 import {allowRule,loginWarning} from "./reputation.mjs";
 import {scheduleFeeds,refresh} from "./feeds.js";
 const dnr = chrome.declarativeNetRequest;
 const session = chrome.storage?.session;
 const visitKey = tabId=>"visit-"+tabId;
 const warningKey = tabId=>"warning-"+tabId;
-const ruleIds = Array.from({length:100},(_,i)=>i+1);
-export async function trusted() {
-  const rules = await dnr.getDynamicRules({ruleIds});
-  return rules.filter(r=>r.action.type==="allow").map(r=>({
-    id:r.id, host:r.condition.regexFilter.split("//")[1].split("(")[0].replaceAll("\\.","." )
-  }));
-}
 let edits = Promise.resolve();
 function serialize(edit) {
   const result = edits.then(edit);
@@ -29,17 +23,20 @@ async function changeTrust(host, enable) {
 }
 async function once(tabId, host) {
   const id = tabId+1;
+  await session.set({["pending-"+tabId]:{host,until:Date.now()+60000}});
   await dnr.updateSessionRules({removeRuleIds:[id],addRules:[allowRule(host,id,tabId)]});
   await chrome.alarms.create("expire-"+tabId,{when:Date.now()+60000});
 }
 async function consume(tabId, navigation) {
   const id = tabId+1;
-  const [pending] = await dnr.getSessionRules({ruleIds:[id]});
+  const field="pending-"+tabId;
+  const pending=(await session.get(field))[field];
   const key = visitKey(tabId);
   if (pending) {
     await dnr.updateSessionRules({removeRuleIds:[id]});
+    await session.remove(field);
     await chrome.alarms.clear("expire-"+tabId);
-    if (navigation && new RegExp(pending.condition.regexFilter).test(navigation.url)) {
+    if (navigation && pending.until>Date.now() && new URL(navigation.url).hostname===pending.host) {
       await session.set({[key]:navigation.documentId});
       return;
     }
@@ -64,14 +61,32 @@ export async function protectLogin(site,sender) {
 export function installProtection() {
   if (!dnr) return;
   scheduleFeeds();
+  // Unpacked Chromium builds provide exact matched request events.
+  // Store only a bounded list of hostnames. Counts come from browser records.
+  dnr.onRuleMatchedDebug?.addListener(({rule,request})=>{
+    // Retire the temporary allow rule as soon as the browser consumes it.
+    if (request.type==="main_frame" && rule.rulesetId==="_session" && rule.ruleId===request.tabId+1) {
+      dnr.updateSessionRules({removeRuleIds:[rule.ruleId]});
+      return;
+    }
+    if (request.tabId<0 || request.type!=="script" || !feedForScript(rule.ruleId)) return;
+    const key="scripts-"+request.tabId;
+    const host=new URL(request.url).hostname;
+    const when=Date.now();
+    serialize(async()=>{
+      const rows=(await session.get(key))[key] || [];
+      await session.set({[key]:[{host,when,id:rule.ruleId},...rows.filter(r=>r.host!==host)].slice(0,20)});
+    });
+  });
   chrome.webNavigation.onCommitted.addListener(nav=>{
     if (nav.frameId!==0) return;
     serialize(()=>consume(nav.tabId,nav));
+    serialize(()=>session.remove("scripts-"+nav.tabId));
     if (!nav.url.startsWith(chrome.runtime.getURL("warning.html"))) session.remove(warningKey(nav.tabId));
   });
   chrome.tabs.onRemoved.addListener(id=>{
     serialize(()=>consume(id));
-    session.remove(warningKey(id));
+    serialize(()=>session.remove([warningKey(id),"scripts-"+id]));
   });
   chrome.alarms.onAlarm.addListener(a=>{
     if (a.name.startsWith("expire-")) serialize(()=>consume(Number(a.name.slice(7))));
