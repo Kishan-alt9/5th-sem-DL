@@ -62,6 +62,9 @@ module.exports = async function observer(page, root) {
   await page.evaluate(() => document.querySelector("form").action="http://destination.invalid/private-token");
   await page.waitForFunction(() => window.payload.flags.targetChanged && window.badges.length >= 3);
   const last = await page.evaluate(() => ({payload:window.payload, badge:window.badges.at(-1)}));
+  const clues=await page.evaluate(async()=> (await chrome.tabs.sendMessage(9,{type:"pv-privacy"})).checks);
+  assert.equal(clues.behavior.length,4);
+  assert.doesNotMatch(JSON.stringify(clues),/private-token|destination.invalid/);
   assert.equal(last.badge,"!");
   assert.equal(last.payload.flags.externalPassword,true);
   assert.equal(last.payload.flags.insecurePassword,true);

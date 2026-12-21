@@ -19,6 +19,8 @@ async function scan(message, sender) {
   const active = await chrome.tabs.sendMessage(tabId, {type:"pv-current", id:message.id},
     {documentId:sender.documentId});
   if (!active) return false;
+  if (message.review && ["neutral","partial"].includes(site.level))
+    site={...site,level:"warning",title:"Review this page before continuing"};
   const [text, color] = badges[site.level] || badges.partial;
   await Promise.all([
     chrome.action.setBadgeBackgroundColor({tabId, color}),

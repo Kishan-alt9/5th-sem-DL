@@ -11,6 +11,12 @@ import "./popup.css";
 
 function explain(data) {
   const [state,title,reason] = describe(data);
+  const checks=data.privacy?.checks;
+  if(checks?.review && state!=="alert" && !data.incomplete && !data.site.nested) {
+    if(checks.risk) return ["warning","Pause before paying","The checkout has warning signs. Leave card details blank and verify the seller."];
+    if(checks.shop.length>=2) return ["warning","Check this shop","Several sales tactics appear together. Check independent reviews and the return policy before paying."];
+    if(state==="clear") return ["warning","Check this sign-in","The form changed or uses another address. Verify the sign-in provider first."];
+  }
   const {behavior:b, domain} = data.site;
   if (title === "Suspicious patterns") return [state,"Double-check this site",
     "This page resembles some scam pages. Open the official app or type the address you trust before signing in or paying."];
@@ -93,6 +99,20 @@ function Protection({data}) {
   </details>;
 }
 
+function PageChecks({checks}) {
+  if(!checks) return null;
+  return <details className="protection checks">
+    <summary>Shopping &amp; activity <span>{checks.review?"Review clues":"View checks"}</span><ChevronDown size={15}/></summary>
+    {[
+      ["Shop offers",checks.shop,"No matching sales tactics seen."],
+      ["Page changes",checks.behavior,"No sign-in changes flagged."],
+      ["Card protection",checks.payment,checks.seenCard?"No matching checkout clues detected.":"No recognizable card fields seen."]
+    ].map(([title,items,empty])=><section key={title}><h3>{title}</h3>
+      {items.length ? items.map(item=><p key={item}>{item}</p>) : <p>{empty}</p>}</section>)}
+    <p>These are clues. Legitimate shops also use discounts and payment services. We cannot confirm theft or see inside payment frames and external scripts.</p>
+  </details>;
+}
+
 function Hosting({info}) {
   if(!info) return null;
   return <details className="protection">
@@ -142,6 +162,7 @@ function Popup() {
     </form>}
     {scan && <Result scan={scan} explain={explain}>
       {scan.data && <>
+        {!link && <PageChecks checks={scan.data.privacy?.checks}/>}
         {!link && chrome.declarativeNetRequest && <Protection data={scan.data}/>}
         {!link && <Privacy report={scan.data.privacy}/>}
         <Hosting info={scan.data.hosting}/>

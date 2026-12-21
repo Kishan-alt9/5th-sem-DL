@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "PhishVision",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "description": "Check pages locally, stop reported phishing and malware domains, and explain blocked scripts and suspicious sign-ins.",
   "permissions": [
     "activeTab",

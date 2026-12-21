@@ -105,10 +105,10 @@ globalThis.fetch=async url=>{
   const popup=await ctx.newPage();
   await popup.addInitScript(id=>{chrome.tabs.query=async()=>[await chrome.tabs.get(id)];},active);
   await popup.goto("chrome-extension://"+base+"/popup.html");
-  await popup.locator(".protection summary").click();
+  await popup.locator(".protection summary:has-text('Protection')").click();
   await popup.getByText("Remove",{exact:true}).click();
   await popup.getByText("No saved exceptions.").waitFor();
-  const details=await popup.locator(".protection").innerText();
+  const details=await popup.locator(".protection[open]").innerText();
   assert.match(details,/1 script blocked/);
   assert.match(details,/mal0.example.org/);
   assert.doesNotMatch(details,/test.js/);
@@ -117,6 +117,32 @@ globalThis.fetch=async url=>{
   await popup.getByText(/Update failed/).first().waitFor();
   assert.equal(await worker.evaluate(async()=> (await chrome.declarativeNetRequest.getDynamicRules()).length),8);
   console.log("Invalid refresh retained both cached feeds");
+  await page.evaluate(()=>{
+    const shop=document.createElement("section");
+    shop.innerHTML='<button>Buy now</button><p>85% off</p><form action="https://first.example.org"><input autocomplete="cc-number" disabled></form>';
+    shop.querySelector("input").value="private-token";
+    document.body.append(shop);
+  });
+  const checks=()=>worker.evaluate(async id=>(await chrome.tabs.sendMessage(id,{type:"pv-privacy"})).checks,active);
+  const first=await checks();
+  assert.equal(first.seenCard,true);
+  assert.equal(first.shop.length,1);
+  assert.equal(first.review,false);
+  await page.evaluate(()=>{
+    document.querySelector("p").textContent="85% off. Only 2 left";
+    document.forms[0].action="https://different.example.org/private-token";
+  });
+  const updated=await checks();
+  assert.equal(updated.review,true);
+  assert.equal(updated.shop.length,2);
+  assert.match(updated.payment.join(" "),/different origin/);
+  assert.doesNotMatch(JSON.stringify(updated),/private-token|different.example|85%/);
+  await popup.reload();
+  await popup.locator(".checks summary").click();
+  assert.match(await popup.locator(".checks").innerText(),/different origin/);
+  assert.match(await popup.locator(".message").innerText(),/Pause before paying/);
+  await popup.getByText("Domain patterns",{exact:false}).first().waitFor();
+  console.log("Shop context, card destination change, popup and privacy passed");
   await popup.close();
   await block(dest,/steal/);
   console.log("Popup stats, script host and trust removal passed");
