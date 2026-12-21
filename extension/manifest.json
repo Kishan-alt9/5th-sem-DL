@@ -1,18 +1,52 @@
 {
   "manifest_version": 3,
   "name": "PhishVision",
-  "version": "3.1.0",
-  "description": "Analyze the hostname, page structure, headings and sign-in behavior with local models. Check for common tracking services and risky ad links.",
-  "permissions": ["activeTab", "scripting"],
-  "host_permissions": ["http://127.0.0.1/*"],
-  "background": {"service_worker": "dist/worker.js"},
-  "content_scripts": [{
-    "matches": ["http://*/*", "https://*/*"],
-    "js": ["dist/content.js"],
-    "run_at": "document_start"
-  }],
+  "version": "4.0.0",
+  "description": "Check pages locally, stop reported phishing and malware domains, and explain blocked scripts and suspicious sign-ins.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "alarms",
+    "declarativeNetRequest",
+    "webNavigation"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "dist/worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "dist/content.js"
+      ],
+      "run_at": "document_start"
+    }
+  ],
   "action": {
     "default_popup": "popup.html",
     "default_title": "PhishVision - Inspect this page"
+  },
+  "minimum_chrome_version": "121",
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "warning.html"
+      ],
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ]
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'"
   }
 }

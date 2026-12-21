@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PhishVision | Visit stopped</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#121516;color:#f6f7f8;font:16px/1.55 "Segoe UI",sans-serif}
+main{max-width:620px;margin:10vh auto;padding:28px}strong{color:#9adfc2}h1{color:#ffaaa0;line-height:1.16;font-size:clamp(30px,5vw,44px);margin-bottom:16px}
+#host{font:17px/1.5 Consolas,monospace;background:#25292b;padding:12px;border-radius:8px;overflow-wrap:anywhere}
+p{color:#cbd1d4}button,summary{font:inherit;cursor:pointer}button{background:#9adfc2;color:#142825;padding:11px 16px;border-radius:8px;font-weight:600;border:0;margin:5px 8px 6px 0}
+details{margin-top:22px;border-top:1px solid #394142;padding:16px 0;font-size:14px}details button{background:#25292b;color:white;border:1px solid #596164}
+small{color:#b5bec2}button:disabled{opacity:.5}
+</style></head><body><main><strong>PhishVision</strong>
+<h1>Visit stopped</h1><div id="host" hidden dir="ltr"></div>
+<p id="reason">Checking why this visit was stopped...</p><small id="source"></small>
+<p>Leave this page. Open the official app or type a trusted address yourself.</p>
+<button id="leave">Leave this page</button>
+<details hidden><summary>I think this is a mistake</summary>
+<p>Continue once opens this address in this tab. Trust skips future page blocks for this exact host, including other paths and ports. Script protection stays on. Remove trust in the extension popup.</p>
+<button id="once">Continue once</button><button id="trust">Trust this host</button></details>
+<p id="error" role="alert"></p></main><script src="dist/warning.js"></script></body></html>

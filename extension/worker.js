@@ -1,3 +1,4 @@
+import {installProtection, protectLogin} from "./protection.js";
 import {inspect} from "./scan.js";
 
 const badges = {alert:["!", "#af242e"], warning:["?", "#98540c"], partial:["–", "#555b69"],
@@ -23,6 +24,7 @@ async function scan(message, sender) {
     chrome.action.setBadgeText({tabId, text}),
     chrome.action.setTitle({tabId, title:"PhishVision · " + site.title})
   ]);
+  await protectLogin(site,sender);
   return !!site.address;
 }
 
@@ -31,3 +33,5 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
   scan(message, sender).then(reply, () => reply(false));
   return true;
 });
+
+installProtection();

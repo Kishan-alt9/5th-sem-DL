@@ -35,7 +35,7 @@ function observe() {
     schedule();
   }
   chrome.runtime.onMessage.addListener((message, sender, respond) => {
-    if (message.type === "pv-privacy") respond(privacy());
+    if (message.type === "pv-privacy") respond({...privacy(), since:performance.timeOrigin});
     if (message.type === "pv-summary") respond(probe.snapshot());
     if (message.type === "pv-current") respond(message.id === revision);
   });

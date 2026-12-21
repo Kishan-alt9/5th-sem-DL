@@ -25,7 +25,7 @@ for (const [entry, outdir] of [["dashboard.jsx", "dist"], ["../extension/popup.j
   });
 }
 await build({
-  entryPoints: ["../extension/content.js", "../extension/worker.js"],
+  entryPoints: ["../extension/content.js", "../extension/worker.js", "../extension/warning.js"],
   outdir: "../extension/dist", bundle: true, minify: true, target: "chrome110",
   define: {__BROWSER_MODELS__: weights}
 });
