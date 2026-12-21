@@ -62,6 +62,22 @@ globalThis.fetch=async url=>{
     assert.equal(await page.locator("#host").innerText(),new URL(dest).hostname);
     assert.equal(page.url(),"chrome-extension://"+base+"/warning.html");
   }
+  await page.goto(url("clear","/hover"));
+  await page.evaluate(href=>{
+    const a=document.createElement("a");
+    a.href=href;a.textContent="Preview me";document.body.append(a);
+  },url("bad0","/visit?private-token"));
+  const anchor=page.locator("a");
+  await anchor.hover();
+  await page.locator("[data-phishvision-preview]").waitFor();
+  assert.equal(visits,0);
+  await page.keyboard.press("Escape");
+  await page.locator("[data-phishvision-preview]").waitFor({state:"detached"});
+  await anchor.focus();
+  await page.locator("[data-phishvision-preview]").waitFor();
+  await anchor.evaluate(a=>a.href="/other");
+  await page.locator("[data-phishvision-preview]").waitFor({state:"detached"});
+  console.log("Hover, keyboard focus, dismissal and changed link passed without navigation");
   const dest=url("bad0","/visit?check=1");
   await block(dest,/steal/);
   assert.equal(visits,0);

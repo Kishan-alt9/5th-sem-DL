@@ -1,7 +1,9 @@
+import {installHover} from "./hover.js";
 import {watchPrivacy} from "./privacy.mjs";
 import {createProbe} from "./features.js";
 
 function observe() {
+  installHover();
   const privacy = watchPrivacy();
   const probe = createProbe(document, location);
   let timer, last = "", revision = 0, lastSent = 0;

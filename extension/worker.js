@@ -1,5 +1,6 @@
+import {feeds,belongs} from "./reputation.mjs";
 import {installProtection, protectLogin} from "./protection.js";
-import {inspect} from "./scan.js";
+import {inspect,preview} from "./scan.js";
 
 const badges = {alert:["!", "#af242e"], warning:["?", "#98540c"], partial:["–", "#555b69"],
   neutral:["LOW", "#216054"]};
@@ -28,8 +29,27 @@ async function scan(message, sender) {
   return !!site.address;
 }
 
+async function checkLink(origin) {
+  const result=preview(origin);
+  if(!result) return null;
+  // Chrome's unpacked-extension rule simulation makes no request.
+  try {
+    const {matchedRules}=await chrome.declarativeNetRequest.testMatchOutcome({
+      url:origin+"/",type:"main_frame"
+    });
+    const feed=feeds.find(f=>matchedRules.some(rule=>belongs(rule.ruleId,f)));
+    if(feed) return {label:"Reported for "+feed.key,warn:true};
+  } catch { /* Only the hostname CNN is available on packaged builds. */ }
+  return result;
+}
+
 chrome.runtime.onMessage.addListener((message, sender, reply) => {
-  if (message.type !== "pv-scan" || sender.frameId !== 0 || !sender.tab || sender.id !== chrome.runtime.id) return;
+  if (sender.frameId !== 0 || !sender.tab || sender.id !== chrome.runtime.id) return;
+  if (message.type === "pv-link") {
+    checkLink(message.origin).then(reply,()=>reply(null));
+    return true;
+  }
+  if (message.type !== "pv-scan") return;
   scan(message, sender).then(reply, () => reply(false));
   return true;
 });
