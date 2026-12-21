@@ -3,7 +3,7 @@ header, footer { display: flex; align-items: center; justify-content: space-betw
 header { border-bottom: 1px solid var(--border); }
 header button { font-size: 13px; border: 1px solid #42454a; padding: 5px 10px; border-radius: 6px; }
 header button:enabled:hover { background: #2b2d31; }
-.message { padding: 20px 18px; }
+
 details { padding: 0 18px; font-size: 13px; }
 footer { background: #151618; border-top: 1px solid var(--border); color: var(--muted); font-size: 12px; }
 footer span { display: flex; align-items: center; gap: 5px; }
@@ -38,5 +38,33 @@ details .signals { padding:0; }
 .protection p { color:#c5cbd1; margin-bottom:9px; }
 .protection button { color:var(--accent); padding:3px 0; }
 .sources { display:block; margin-top:5px; color:var(--text); }
-.message { padding:14px 18px; }
+header { background:#151618; position:sticky; top:0; z-index:1; }
+.actions { display:flex; align-items:center; gap:8px; }
+.gear,.back { padding:6px; color:#ced3d9; border-color:transparent; }
+header h1 { font-size:17px; font-weight:600; margin-right:auto; margin-left:8px; }
+.message { padding:19px 18px 16px; }
+.message p { font-size:13px; line-height:1.5; }
+.message .host { font:500 13px/1.4 "Segoe UI",sans-serif; color:#b5bbc2; }
+.message h2 { font-size:21px; }
+.overview { padding:0 18px 18px; }
+.advisories { margin-bottom:14px; padding:9px 12px; border-left:3px solid #efbd76;
+  border-radius:4px; color:#f3d1a1; background:#30271e; font-size:13px; }
+.advisories p+p { margin-top:6px; }
+.stats { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); border:1px solid var(--border);
+  background:#202225; border-radius:10px; margin:0 0 14px; }
+.stats button { padding:13px 5px 10px; border-radius:9px; flex-direction:column; gap:3px; position:relative; }
+.stats button+button::before { content:""; position:absolute; left:0; top:18%; height:64%; width:1px; background:#414448; }
+.stats span { display:flex; align-items:center; gap:6px; color:#c4cad1; font-size:12px; }
+.stats b { font-size:23px; font-weight:600; line-height:1.3; }
+.stats b.unavailable { font-size:13px; line-height:30px; color:var(--muted); }
+.stats button:enabled:hover { background:#292c30; }
+.stats button:disabled { cursor:default; opacity:1; }
+.full { width:100%; gap:10px; }
+.full:hover { background:#b2efd5; }
+.preferences { padding:10px 18px; font-size:13px; }
+.preferences h3 { font-size:16px; }
+.preferences h3:not(:first-child) { padding-top:16px; margin-top:16px; border-top:1px solid var(--border); }
+.preferences button { font-weight:600; padding:6px; }
+.preferences [role=alert] { color:#ffaaa0; }
+
 summary { padding:10px 0; }

@@ -27,8 +27,8 @@ step. No example site is opened and no form is submitted.
 
 ## Phase 1 protection (Chrome 121+)
 
-Open **Protection** in the popup for script counts, reasons, list download
-times, manual refresh and trusted hosts. Two independent checks run.
+Select **Scripts blocked** for counts and reasons. Open **Settings** with the
+gear for list download times, manual refresh and trusted hosts. Two independent checks run.
 
 1. Chrome checks page and script requests against locally installed domain
    rules. The extension downloads the active domain list from
@@ -49,7 +49,7 @@ a mistake**, **Continue once** allows one top-level visit on that tab. An
 unused exception expires after about a minute. **Trust this host** saves an
 exact hostname exception across restarts, up to 100 hosts. Exceptions apply to
 both HTTP and HTTPS, including other paths and ports, and leave script filtering
-enabled. Use **Protection > Trusted hosts > Remove** to revoke a saved exception.
+enabled. Use **Settings > Trusted hosts > Remove** to revoke a saved exception.
 Reload the site to check again. Avoid trusting unfamiliar sites.
 
 The extension needs access across HTTP and HTTPS pages to redirect listed
@@ -73,7 +73,7 @@ server. No known malicious website is required.
   name without visiting the target. Unpacked browsers that support rule simulation
   can also report listed hosts. Escape dismisses the preview. It cannot predict a
   redirect, read the destination page or check a particular path.
-- Open **Shopping & activity** for English sales cues, sign-in changes and payment
+- Choose **View full report**, then **Shopping & activity** for English sales cues, sign-in changes and payment
   warnings. A sale alone is insufficient. Two sales cues in a shopping context
   trigger a review. A changed card destination, unencrypted card form or combination
   of inline script references can prompt caution. External script arrivals are
@@ -122,7 +122,13 @@ traffic, downloads, script behavior and rapid transient changes can be missed.
 
 ## Understanding the popup
 
-Read the advice first. Expand **Technical details** for the model scores.
+Read the advice first. Select either count to see what the extension found.
+**Unavailable** means the count is unknown. Five or more possible tracking
+services trigger a cookie reminder. This reminder does not affect the risk score.
+
+Choose **View full report** for the individual checks and optional screenshot
+analysis. Expand **Technical details** there for the model scores.
+
 **Possible trackers** lists distinct services matched locally from resource
 entries in the top page. A request can be blocked or come from cache. It
 does not prove a service recorded your activities. **Ad links** checks

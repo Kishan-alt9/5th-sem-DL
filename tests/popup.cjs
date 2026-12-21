@@ -230,19 +230,29 @@ async function run(browser) {
   }, fixture("paypal.png"));
   await page.setViewportSize({width:356,height:600});
   await page.goto(root + "/extension/popup.html");
+  const full=page.getByRole("button",{name:"View full report"});
+  const back=page.getByRole("button",{name:"Back to summary"});
   const rescan = page.getByRole("button", {name:"Rescan"});
   async function settled() {
-    await page.locator("header button:enabled").waitFor();
+    await page.locator("header button:enabled").first().waitFor();
     assert.ok(await page.evaluate(() => document.body.scrollHeight <= 600 && document.body.scrollWidth <= 356));
     return page.locator("h2").innerText();
   }
   async function check(properties) {
     await page.evaluate(props => Object.assign(window.fixture, props), properties);
+    if(await back.isVisible()) await back.click();
     await rescan.click();
     return settled();
   }
   await settled();
   assert.equal(await page.locator(".signals").isVisible(),false);
+  assert.equal(await page.locator("details").count(),0);
+  assert.match(await page.locator(".advisories").innerText(),/Avoid clicking/);
+  assert.equal(await page.locator(".stats b").last().innerText(),"Unavailable");
+  await page.getByRole("button",{name:/Possible trackers/}).click();
+  assert.match(await page.locator(".privacy").innerText(),/Hotjar/);
+  await back.click();
+  await full.click();
   assert.match(await page.locator(".privacy").innerText(), /Use caution/);
   await save("privacy", page.locator("#root"));
   await page.locator(".privacy summary").first().click();
@@ -254,16 +264,19 @@ async function run(browser) {
   await page.getByText("Technical details").click();
   assert.equal(await page.evaluate(() => window.fixture.count), 0);
   const screenshot = page.getByText("Analyze visible screenshot");
+  if(await full.isVisible()) await full.click();
   await screenshot.click();
   await settled();
   await page.getByText("Technical details").click();
   assert.match(await page.locator(".result > details[open]").filter({hasText:"Technical details"}).innerText(), /No mismatch detected/);
   await page.getByText("Technical details").click();
   await check({url:"https://unrelated.example"});
+  if(await full.isVisible()) await full.click();
   await screenshot.click();
   assert.equal(await settled(), "Possible impersonation");
   await save("mismatch", page.locator("#root"));
   await check({url:"https://unrelated.example", image:fixture("uncertain.png")});
+  if(await full.isVisible()) await full.click();
   await screenshot.click();
   await settled();
   assert.equal(await page.locator(".host").innerText(), "unrelated.example");
@@ -271,6 +284,7 @@ async function run(browser) {
   await save("popup", page.locator("#root"));
   await page.getByText("Technical details").click();
   await save("expanded", page.locator("#root"));
+  await back.click();
   const before = calls.length;
   await page.getByText("Check a link", {exact:true}).click();
   await page.locator("#address").fill("example.org/private-token");
@@ -281,10 +295,12 @@ async function run(browser) {
   await page.getByText("Scan tab", {exact:true}).click();
   await settled();
   await check({blocked:true});
+  if(await full.isVisible()) await full.click();
   await screenshot.click();
   await settled();
   assert.match(await page.locator(".partial").innerText(), /couldn't capture/);
   await check({blocked:false, change:true});
+  if(await full.isVisible()) await full.click();
   await screenshot.click();
   assert.equal(await settled(), "Scan incomplete");
   assert.match(await page.locator(".message").innerText(), /Page changed/);

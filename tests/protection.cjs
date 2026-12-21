@@ -105,17 +105,48 @@ globalThis.fetch=async url=>{
   const popup=await ctx.newPage();
   await popup.addInitScript(id=>{chrome.tabs.query=async()=>[await chrome.tabs.get(id)];},active);
   await popup.goto("chrome-extension://"+base+"/popup.html");
-  await popup.locator(".protection summary:has-text('Protection')").click();
-  await popup.getByText("Remove",{exact:true}).click();
-  await popup.getByText("No saved exceptions.").waitFor();
-  const details=await popup.locator(".protection[open]").innerText();
-  assert.match(details,/1 script blocked/);
+  const capture=async name=>{
+    if(process.env.PV_SCREEN_DIR) await popup.locator("#root").screenshot({path:path.join(process.env.PV_SCREEN_DIR,name+".png")});
+  };
+  const back=popup.getByRole("button",{name:"Back to summary"});
+  await popup.getByText("View full report").waitFor();
+  assert.equal(await popup.locator("details").count(),0);
+  assert.equal(await popup.locator(".stats b").last().innerText(),"1");
+  await capture("home");
+  await popup.getByRole("button",{name:/Scripts blocked/}).click();
+  const details=await popup.locator(".blocks[open]").innerText();
+  assert.match(details,/1 blocked/);
   assert.match(details,/mal0.example.org/);
   assert.doesNotMatch(details,/test.js/);
+  await back.click();
+  await popup.getByRole("button",{name:"Settings"}).click();
+  await capture("settings");
+  await popup.getByText("Remove",{exact:true}).click();
+  await popup.getByText("No saved exceptions.").waitFor();
+  await back.click();
+  await page.goto(url("clear","/ordinary"));
+  // Exercise an HTTPS article summary without contacting the address.
+  await popup.evaluate(()=>{
+    const query=chrome.tabs.query;
+    chrome.tabs.query=async()=>[{...(await query())[0],url:"https://example.org/"}];
+  });
+  await page.evaluate(()=>{
+    document.querySelector("h1").textContent="Latest news and articles";
+    for(let i=0;i<30;i++) document.body.append(Object.assign(document.createElement("a"),{href:"#article-"+i}));
+  });
+  await popup.getByText("Rescan").click();
+  await popup.getByText("No obvious warning signs").waitFor();
+  assert.equal(await popup.locator(".stats b").last().innerText(),"0");
+  assert.equal(await popup.locator(".advisories").count(),0);
+  assert.ok(await popup.locator("#root").evaluate(el=>el.scrollHeight<400));
+  await capture("ordinary");
+  await popup.getByRole("button",{name:"Settings"}).click();
   await worker.evaluate(()=>{globalThis.rejectFeed=true;});
   await popup.getByText("Update lists",{exact:true}).click();
   await popup.getByText(/Update failed/).first().waitFor();
   assert.equal(await worker.evaluate(async()=> (await chrome.declarativeNetRequest.getDynamicRules()).length),8);
+  await back.click();
+  await popup.getByText(/Check threat list updates/).waitFor();
   console.log("Invalid refresh retained both cached feeds");
   await page.evaluate(()=>{
     const shop=document.createElement("section");
@@ -145,6 +176,9 @@ globalThis.fetch=async url=>{
   });
   assert.equal((await checks()).risk,true);
   await popup.reload();
+  await popup.getByText(/changed where it sends/).waitFor();
+  await popup.getByText("View full report").click();
+  await capture("report");
   await popup.locator(".checks summary").click();
   assert.match(await popup.locator(".checks").innerText(),/changed where it sends/);
   assert.match(await popup.locator(".message").innerText(),/Pause before paying/);
