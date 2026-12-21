@@ -14,6 +14,7 @@ from src.preprocessing import SIZE, model_input, resize
 class Prediction:
     brand: str | None
     confidence: float
+    candidates: tuple = ()
 
 
 def interpret(scores, labels, threshold):
@@ -23,7 +24,8 @@ def interpret(scores, labels, threshold):
         raise ValueError("Invalid model output.")
     winner = int(scores.argmax())
     score = float(scores[winner])
-    return Prediction(labels[winner] if score >= threshold else None, score)
+    ranked = tuple((labels[i], float(scores[i])) for i in np.argsort(-scores)[:3])
+    return Prediction(labels[winner] if score >= threshold else None, score, ranked)
 
 
 def load_classifier(folder: Path = MODELS):
@@ -48,3 +50,23 @@ def predict(image, classifier):
     model, labels, threshold = classifier
     batch = model_input(resize(image)[None])
     return interpret(model(batch, training=False).numpy()[0], labels, threshold)
+
+
+def identify(image, expanded, classifier):
+    """Use the expanded classifier first and allow a corroborated specialist fallback."""
+    try:
+        model = expanded()
+        result = predict(image, model)
+    except Exception:
+        model = classifier()
+        return predict(image, model), model
+    if not result.brand:
+        # A specialist can support an uncertain top-two result, never overrule an accepted one.
+        try:
+            old = classifier()
+            backup = predict(image, old)
+            if backup.brand and backup.brand in [label for label, _ in result.candidates[:2]]:
+                return backup, old
+        except Exception:
+            pass
+    return result, model

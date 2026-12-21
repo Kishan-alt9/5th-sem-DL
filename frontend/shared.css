@@ -1,0 +1,62 @@
+* { box-sizing: border-box; }
+:root {
+  color-scheme: dark;
+  --bg: #18191b;
+  --surface: #202225;
+  --border: #34373c;
+  --muted: #a4a9b1;
+  --text: #f1f2f4;
+  --accent: #9adfc2;
+  color: var(--text);
+  background: var(--bg);
+  font: 14px/1.5 "Segoe UI", sans-serif;
+}
+body, h1, h2, h3, p, dl, dd { margin: 0; }
+svg { flex: none; }
+button, input { color: inherit; font: inherit; }
+button, summary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  padding: 0;
+  font-weight: 500;
+}
+button:disabled { opacity: .5; cursor: wait; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+input[type=text] {
+  width: 100%;
+  min-width: 0;
+  background: #121315;
+  border: 1px solid #42454b;
+  border-radius: 7px;
+  padding: 10px 12px;
+}
+input::placeholder { color: #92959e; }
+.primary { background: var(--accent); color: #102b22; border-radius: 7px; font-weight: 650; padding: 10px 16px; white-space: nowrap; }
+.primary:enabled:hover { background: #b2efd5; }
+.logo { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 650; letter-spacing: -.55px; }
+.logo svg { width: 28px; height: 28px; color: var(--accent); }
+.result { overflow-wrap: anywhere; }
+.host { font: 14px/1.4 Consolas, monospace; color: var(--muted); margin-bottom: 10px; }
+h2 { display: flex; align-items: center; gap: 9px; font-size: 22px; line-height: 1.25; letter-spacing: -.6px; font-weight: 600; }
+.message p { margin-top: 9px; color: #c2c6cc; }
+[data-state=clear] h2 { color: var(--accent); }
+[data-state=warning] h2 { color: #f4c37d; }
+[data-state=alert] h2 { color: #ff938b; }
+[data-state=partial] h2 svg { color: #b8c4df; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-state=busy] h2 svg { animation: turn 1s linear infinite; }
+}
+@keyframes turn { to { transform: rotate(360deg); } }
+details { border-top: 1px solid var(--border); }
+summary { list-style: none; display: flex; justify-content: space-between; font-weight: 500; padding: 13px 0; }
+summary:hover, .quiet:hover { color: var(--accent); }
+details[open] summary svg { transform: rotate(180deg); }
+dl div { display: flex; gap: 14px; justify-content: space-between; padding: 4px 0; }
+dt { color: var(--muted); flex: none; }
+dd { text-align: right; }
+.note { font-size: 12px; color: var(--muted); margin: 9px 0 15px; }

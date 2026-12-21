@@ -1,0 +1,63 @@
+{
+  "train": 648,
+  "validation": 183,
+  "threshold": 0.35,
+  "validation_correct": 30,
+  "validation_shown": 32,
+  "test": 1493,
+  "correct": 127,
+  "shown": 146,
+  "comparison_matches": 6,
+  "by_brand": {
+    "adobe": {
+      "correct": 13,
+      "shown": 17,
+      "total": 27
+    },
+    "alibaba": {
+      "correct": 12,
+      "shown": 12,
+      "total": 26
+    },
+    "amazon": {
+      "correct": 0,
+      "shown": 0,
+      "total": 9
+    },
+    "apple": {
+      "correct": 4,
+      "shown": 4,
+      "total": 15
+    },
+    "boa": {
+      "correct": 18,
+      "shown": 25,
+      "total": 32
+    },
+    "chase": {
+      "correct": 14,
+      "shown": 16,
+      "total": 34
+    },
+    "dhl": {
+      "correct": 30,
+      "shown": 30,
+      "total": 38
+    },
+    "facebook": {
+      "correct": 18,
+      "shown": 20,
+      "total": 49
+    },
+    "linkedin": {
+      "correct": 2,
+      "shown": 2,
+      "total": 14
+    },
+    "wellsfargo": {
+      "correct": 16,
+      "shown": 20,
+      "total": 44
+    }
+  }
+}

@@ -1,0 +1,222 @@
+{
+  "labels": [
+    "adobe",
+    "alibaba",
+    "amazon",
+    "amex",
+    "aol",
+    "apple",
+    "att",
+    "bmo",
+    "boa",
+    "bradesco",
+    "chase",
+    "cibc",
+    "dhl",
+    "dropbox",
+    "facebook",
+    "google",
+    "irs",
+    "itau",
+    "linkedin",
+    "microsoft",
+    "nab",
+    "natwest",
+    "netflix",
+    "orange",
+    "paypal",
+    "santander",
+    "sparkasse",
+    "tmobile",
+    "usaa",
+    "wellsfargo",
+    "xfinity",
+    "yahoo"
+  ],
+  "threshold": 0.93,
+  "size": 224,
+  "preprocessing": "RGB/127.5-1",
+  "seed": 42,
+  "train": 1676,
+  "best_epoch": 21,
+  "source": "Phish360",
+  "validation": {
+    "known": 405,
+    "top_correct": 255,
+    "shown": 101,
+    "correct": 95,
+    "other": 993,
+    "other_shown": 48
+  },
+  "test_source": "Phish-IRIS named test images",
+  "test": {
+    "known": 501,
+    "top_correct": 283,
+    "shown": 104,
+    "correct": 102,
+    "other": 0,
+    "other_shown": 0
+  },
+  "by_brand": {
+    "adobe": {
+      "total": 27,
+      "shown": 1,
+      "correct": 1
+    },
+    "alibaba": {
+      "total": 26,
+      "shown": 12,
+      "correct": 12
+    },
+    "amazon": {
+      "total": 9,
+      "shown": 2,
+      "correct": 2
+    },
+    "amex": {
+      "total": 0,
+      "shown": 1,
+      "correct": 0
+    },
+    "aol": {
+      "total": 0,
+      "shown": 0,
+      "correct": 0
+    },
+    "apple": {
+      "total": 15,
+      "shown": 0,
+      "correct": 0
+    },
+    "att": {
+      "total": 0,
+      "shown": 0,
+      "correct": 0
+    },
+    "bmo": {
+      "total": 0,
+      "shown": 0,
+      "correct": 0
+    },
+    "boa": {
+      "total": 32,
+      "shown": 1,
+      "correct": 1
+    },
+    "bradesco": {
+      "total": 0,
+      "shown": 0,
+      "correct": 0
+    },
+    "chase": {
+      "total": 34,
+      "shown": 5,
+      "correct": 5
+    },
+    "cibc": {
+      "total": 0,
+      "shown": 0,
+      "correct": 0
+    },
+    "dhl": {
+      "total": 38,
+      "shown": 30,
+      "correct": 30
+    },
+    "dropbox": {
+      "total": 38,
+      "shown": 13,
+      "correct": 13
+    },
+    "facebook": {
+      "total": 49,
+      "shown": 5,
+      "correct": 5
+    },
+    "google": {
+      "total": 0,
+      "shown": 0,
+      "correct": 0
+    },
+    "irs": {
+      "total": 0,
+      "shown": 0,
+      "correct": 0
+    },
+    "itau": {
+      "total": 0,
+      "shown": 0,
+      "correct": 0
+    },
+    "linkedin": {
+      "total": 14,
+      "shown": 0,
+      "correct": 0
+    },
+    "microsoft": {
+      "total": 52,
+      "shown": 16,
+      "correct": 16
+    },
+    "nab": {
+      "total": 0,
+      "shown": 0,
+      "correct": 0
+    },
+    "natwest": {
+      "total": 0,
+      "shown": 0,
+      "correct": 0
+    },
+    "netflix": {
+      "total": 0,
+      "shown": 0,
+      "correct": 0
+    },
+    "orange": {
+      "total": 0,
+      "shown": 0,
+      "correct": 0
+    },
+    "paypal": {
+      "total": 82,
+      "shown": 13,
+      "correct": 12
+    },
+    "santander": {
+      "total": 0,
+      "shown": 0,
+      "correct": 0
+    },
+    "sparkasse": {
+      "total": 0,
+      "shown": 0,
+      "correct": 0
+    },
+    "tmobile": {
+      "total": 0,
+      "shown": 0,
+      "correct": 0
+    },
+    "usaa": {
+      "total": 0,
+      "shown": 0,
+      "correct": 0
+    },
+    "wellsfargo": {
+      "total": 44,
+      "shown": 4,
+      "correct": 4
+    },
+    "xfinity": {
+      "total": 0,
+      "shown": 0,
+      "correct": 0
+    },
+    "yahoo": {
+      "total": 41,
+      "shown": 1,
+      "correct": 1
+    }
+  }
+}

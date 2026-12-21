@@ -2,21 +2,70 @@
 
 ## A short explanation to say aloud
 
-A fake login page can copy a company's design. I use a convolutional neural
-network to recognize the brand shown in a screenshot. Separately, a URL parser
-extracts the hostname without opening the website. If the visual model is
-confident enough, I look for that exact hostname in a reviewed list for the
-brand. A mismatch is a warning to check independently. When the evidence is weak,
-the tool says it cannot verify the page.
+The extension runs its trained models inside Chrome. When I open a website, it looks at four things. First, a 1D CNN
+reads the hostname character by character. Second, a neural network checks
+the page structure, including links, forms and input fields. Third, a text
+classifier looks for patterns in page headings. Finally, the extension watches
+how sign-in forms change while the page is open.
 
-For example, the model can recognize PayPal in a screenshot. An address ending
-in an unrelated host can contain the word PayPal in its path. The URL parser
-separates the two. The visual model answers who the screen resembles, and the
-rule answers whether the address agrees.
+A small neural network combines the model outputs with form and availability
+features. It produces a score. I used validation data to choose separate
+cutoffs for review and high risk. A form switching to an unencrypted destination
+can also trigger a warning directly. The model can analyze a page without
+knowing which brand it represents.
+
+Before loading a page, Chrome also checks local lists of reported phishing
+and malware domains. This can stop a known threat before its page loads.
+The model evaluates pages that get through, including unfamiliar sites.
+A model warning can appear only after the page starts loading. The test
+results in Performance measure the model separately from these lists.
+
+## Show this in class
+
+1. Open [the offline demo](http://127.0.0.1:8000/#demo). Choose **Read an article**.
+   The example uses a simulated page. The trained models compute the results live.
+2. Choose **Add a sign-in form**. Point out that the hostname score is unchanged.
+   The structure score changes while the heading score stays fixed. A login form by itself is common.
+3. Choose **Change its destination**. The final neural score can stay the same
+   while the behavior warning changes. The form is disabled and never sends anything.
+   Toggle **Use a sign-in heading** to change the text input independently.
+4. Open **Performance** and select **All warnings**. Point to the two grids.
+   "Imagine 100 phishing pages and 100 genuine ones. In this test, we caught
+   about 94 of the phishing pages and warned about 8 genuine ones by mistake."
+   Switch to **High risk only**. "Now we catch about 75 and give just 2 false
+   alarms. Which would you prefer?" Both views replay the same archived test.
+   Across all 2,598 pages, including suspicious warnings caught 226 more
+   phishing pages and caused 82 more false alarms. Live settings stay unchanged.
+5. Explain that the optional screenshot tool can suggest one of 32 brands.
+   Four have reviewed login addresses. The browser model runs regardless.
+
+## Questions to expect
+
+- **What did you train?** A final neural network with eight inputs, hidden
+  layers of 12 and 6 units, and a sigmoid output. It combines a hostname
+  score, DOM score, text score, two availability flags and three form cues.
+  The project also includes trained branch networks and a separate visual model.
+- **How does the NLP part work?** We convert heading words into 1,024 buckets.
+  A neural text classifier learns which combinations occur on phishing pages.
+  Hash collisions, unsupported scripts and missing headings limit this check.
+- **Was live behavior learned?** Training data contained snapshots. We retain
+  form cues as the page changes and use explicit safeguards for risky destinations.
+  A separate labeled event dataset would be needed to learn those changes.
+- **How do you handle an unfamiliar brand?** The four automatic checks still
+  run. Visual recognition can decline to name a brand. A pasted URL alone
+  cannot supply a live document.
+- **What is the most important limitation?** The benchmark is historical,
+  and we inspected it during development. Ordinary login pages can trigger
+  warnings. The system cannot certify a page as safe.
+
+## Original screenshot specialist
+
+The following notes document the older four-brand component, which is still
+available as a fallback for optional screenshots.
 
 ## Walk through the implementation
 
-1. Streamlit accepts a screenshot and address. Pillow checks the format, size
+1. The React dashboard accepts a screenshot and address. Pillow checks the format, size
    and readability in memory. The program never opens the address.
 2. Convert to RGB, resize to 224 × 224 pixels and divide each channel by 127.5,
    then subtract 1. This maps black to −1 and white to 1, as MobileNetV2 expects.
@@ -99,3 +148,16 @@ Collect newer screenshots with independent labels, audit ambiguous groups,
 include real third-party login flows and measure false warnings and missed
 attacks on a separate paired dataset. Compare several training seeds and
 inspect errors before changing the model or threshold.
+
+## Phase 2 checkout demo
+
+Open the demo and scroll to **Would you pay on this page?** Start with the
+ordinary sale. Add pressure to buy, then try the changed destination and
+script examples separately. Each button creates a fresh checkout. Ask the
+class why a genuine checkout might also use an external payment provider.
+
+The link preview uses a trained CNN. The separate domain network uses 11
+features of the address and public suffix. It misses many phishing pages
+on its own. The shop and checkout examples use observable warning clues,
+not trained fraud labels. They provide reasons to investigate and do not
+prove fraud. No actual payments, malicious scripts or live scam sites are needed.
